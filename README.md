@@ -1,5 +1,12 @@
 # Simplave
 
+[![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
+![Status: beta](https://img.shields.io/badge/status-beta-orange.svg)
+![Next.js 16](https://img.shields.io/badge/Next.js-16-black.svg)
+![Self-hosted](https://img.shields.io/badge/self--hosted-yes-green.svg)
+
+**English** · [Deutsch](README.de.md)
+
 **Open-source business software for small companies. Projects, time tracking, finance, HR, mail
 and files in one web app that runs on your own server.**
 
@@ -11,6 +18,19 @@ so other companies can use it, run it themselves and help improve it.
 
 > **We are looking for collaborators.** Developers, accountants, translators and designers are all
 > welcome. See [Get involved](#get-involved).
+
+## Try it
+
+With Docker installed, two commands start Simplave with its database on your own computer:
+
+```bash
+git clone https://github.com/TOO-Steyer-Engineering/Simplave.git && cd Simplave
+docker compose up --build
+```
+
+Then open <http://localhost:3000>, create your company and admin account, and look around. The
+first build takes 10 to 20 minutes; later starts take under a minute. Details, settings and limits
+are in [docs/quickstart.md](docs/quickstart.md).
 
 ## Who it is for
 
@@ -71,7 +91,7 @@ work: projects, hours, timesheets, offers, invoices and HR. At the same time it 
 project:
 
 - the interface was built German-first, so some texts in other languages are still rough;
-- setting up a new installation still takes manual work (see below);
+- the one-command Docker setup is new and has mainly been tested on Linux;
 - invoices and tax notes follow German and Kazakh practice. Other countries need people who know
   their local rules.
 
@@ -82,7 +102,8 @@ Treat it as **beta**. Test it with your own data before you depend on it.
 Things that are missing or that we would like to build. Help with any of them is welcome.
 
 **Make it easier to start**
-- [ ] A Docker Compose setup that starts app and database with one command
+- [x] A Docker Compose setup that starts app and database with one command
+- [ ] A smaller app image (currently about 9 GB) and prebuilt images
 - [ ] A demo instance and demo data in English
 - [ ] English documentation for setup, backup and updates
 - [ ] A cleaned-up test suite with green CI on every pull request

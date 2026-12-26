@@ -1,0 +1,159 @@
+# Simplave lokal starten: `docker compose up` und dann http://localhost:3000 öffnen.
+# Anleitung: docs/quickstart.md
+#
+# NUR FÜR LOKALES AUSPROBIEREN. Datenbank-Passwort und JWT-Secret werden beim
+# ersten Start zufällig erzeugt und liegen im Volume `secrets`; hier steht kein
+# Geheimnis. Für einen Server ist scripts/prod/install-prod.sh gedacht.
+#
+# Aufbau wie die vom Einrichtungsassistenten gestarteten Container
+# (src/lib/runtime/docker.server.ts), mit einem Unterschied: Alle Dienste teilen
+# sich das Netzwerk des Datenbank-Containers (network_mode: service:db). So
+# erreicht die App PostgREST, GoTrue und Storage wie im Betrieb über 127.0.0.1.
+
+name: simplave
+
+x-app: &app
+  build: .
+  image: simplave-app:local
+  network_mode: service:db
+  environment: &app-env
+    EASYERP_APP_URL: ${SIMPLAVE_APP_URL:-http://localhost:3000}
+    NEXT_PUBLIC_APP_URL: ${SIMPLAVE_APP_URL:-http://localhost:3000}
+  volumes:
+    - secrets:/secrets
+    - app-data:/app/data
+
+services:
+  # Erzeugt beim ersten Start lokale Zufalls-Geheimnisse und die Dienst-Konfiguration.
+  init:
+    <<: *app
+    network_mode: none
+    command: ["npx", "tsx", "deploy/quickstart/quickstart.ts", "prepare"]
+    restart: "no"
+
+  db:
+    image: supabase/postgres:15.8.1.060
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    environment:
+      # POSTGRES_USER/POSTGRES_DB bewusst nicht setzen: die Init-Skripte des Images
+      # legen die Rollen (anon, authenticated, service_role, …) für "postgres" an.
+      POSTGRES_PASSWORD_FILE: /secrets/db_password
+    ports:
+      # App-Port. Weitere Ports werden nicht veröffentlicht.
+      - "${SIMPLAVE_BIND:-127.0.0.1}:${SIMPLAVE_PORT:-3000}:3000"
+    volumes:
+      - secrets:/secrets:ro
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-h", "127.0.0.1"]
+      interval: 3s
+      timeout: 5s
+      retries: 60
+    restart: unless-stopped
+
+  # Passwort der Storage-Rolle setzen (wie syncSelfHostedStorageAdminPassword).
+  roles:
+    <<: *app
+    command: ["npx", "tsx", "deploy/quickstart/quickstart.ts", "roles"]
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  postgrest:
+    image: postgrest/postgrest:v12.2.3
+    network_mode: service:db
+    command: ["/bin/postgrest", "/secrets/postgrest.conf"]
+    volumes:
+      - secrets:/secrets:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  gotrue:
+    image: supabase/gotrue:v2.165.1
+    network_mode: service:db
+    entrypoint: ["sh", "-c", ". /secrets/gotrue.env && exec auth"]
+    environment:
+      GOTRUE_DB_DRIVER: postgres
+      DB_NAMESPACE: auth
+      API_EXTERNAL_URL: ${SIMPLAVE_APP_URL:-http://localhost:3000}/api/database/auth/v1
+      GOTRUE_API_HOST: 127.0.0.1
+      PORT: "9999"
+      GOTRUE_SITE_URL: ${SIMPLAVE_APP_URL:-http://localhost:3000}
+      GOTRUE_URI_ALLOW_LIST: ${SIMPLAVE_APP_URL:-http://localhost:3000},${SIMPLAVE_APP_URL:-http://localhost:3000}/auth/login,${SIMPLAVE_APP_URL:-http://localhost:3000}/auth/reset-password
+      GOTRUE_MAILER_URLPATHS_RECOVERY: /api/database/auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_INVITE: /api/database/auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_CONFIRMATION: /api/database/auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_EMAIL_CHANGE: /api/database/auth/v1/verify
+      GOTRUE_JWT_EXP: "3600"
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_ADMIN_ROLES: supabase_admin,service_role
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_DISABLE_SIGNUP: "false"
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      GOTRUE_MAILER_AUTOCONFIRM: "true"
+      GOTRUE_MFA_TOTP_ENROLL_ENABLED: "true"
+      GOTRUE_MFA_TOTP_VERIFY_ENABLED: "true"
+      GOTRUE_MFA_MAX_ENROLLED_FACTORS: "5"
+      GOTRUE_SESSIONS_INACTIVITY_TIMEOUT: 72h
+      GOTRUE_SESSIONS_TIMEBOX: 720h
+    volumes:
+      - secrets:/secrets:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  storage:
+    image: supabase/storage-api:v1.48.26
+    network_mode: service:db
+    entrypoint: ["sh", "-c", ". /secrets/storage.env && exec docker-entrypoint.sh node dist/start/server.js"]
+    environment:
+      SERVER_HOST: 127.0.0.1
+      SERVER_PORT: "5005"
+      POSTGREST_URL: http://127.0.0.1:54321
+      STORAGE_PUBLIC_URL: ${SIMPLAVE_APP_URL:-http://localhost:3000}
+      REQUEST_ALLOW_X_FORWARDED_PATH: "true"
+      FILE_SIZE_LIMIT: "52428800"
+      STORAGE_BACKEND: file
+      GLOBAL_S3_BUCKET: stub
+      FILE_STORAGE_BACKEND_PATH: /var/lib/storage
+      TENANT_ID: stub
+      REGION: stub
+    volumes:
+      - secrets:/secrets:ro
+      - storage-data:/var/lib/storage
+    depends_on:
+      roles:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  # Spielt database/migrations/ ein (bei jedem Start; nur neue Migrationen laufen).
+  migrate:
+    <<: *app
+    command: ["npx", "tsx", "deploy/quickstart/quickstart.ts", "migrate"]
+    depends_on:
+      postgrest:
+        condition: service_started
+      gotrue:
+        condition: service_started
+      storage:
+        condition: service_started
+    restart: "no"
+
+  app:
+    <<: *app
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+volumes:
+  secrets:
+  db-data:
+  storage-data:
+  app-data:

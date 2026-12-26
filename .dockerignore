@@ -4,3 +4,14 @@ marketing-site
 **/node_modules
 **/.next
 .git
+# Lokale Laufzeitdaten und Geheimnisse nie ins Image kopieren.
+data
+.env
+.env.*
+!.env.example
+# Für den Build unnötig (eigene Dienste wie mail-service, Penpot; Testartefakte).
+services
+coverage
+test-results
+playwright-report
+*.log

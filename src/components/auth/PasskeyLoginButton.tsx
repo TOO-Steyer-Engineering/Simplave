@@ -47,7 +47,8 @@ export function PasskeyLoginButton({ nextPath = null, onResult }: Props) {
       try {
         response = await startAuthentication({ optionsJSON: started.options, useBrowserAutofill });
       } catch (error) {
-        if (!isUserCancel(error)) onResult({ error: "passkey_failed" });
+        // Der stille Autofill-Versuch läuft ohne Klick; ein Fehler dort darf keine Meldung zeigen.
+        if (!useBrowserAutofill && !isUserCancel(error)) onResult({ error: "passkey_failed" });
         return;
       }
       setPending(true);
