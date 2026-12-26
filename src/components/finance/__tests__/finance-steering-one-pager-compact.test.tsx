@@ -29,6 +29,8 @@ vi.mock("next/link", () => ({
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
+  usePathname: () => "/dashboard/finance/steering",
 }));
 
 vi.mock("@/components/ui/date-picker", () => ({

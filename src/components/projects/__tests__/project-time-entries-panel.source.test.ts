@@ -20,8 +20,11 @@ describe("ProjectTimeEntriesPanel filters and week headers", () => {
     expect(panel).not.toContain("w-[min(100%,16rem)]");
   });
 
-  it("renders ISO week subheaders like the timesheet", () => {
+  it("groups by ISO week with a KW column and alternating week stripes", () => {
+    // Statt eigener Zwischenzeilen je Woche: KW-Spalte und Wochen-Kontrast pro Zeile.
     expect(panel).toContain("groupTimeEntriesByIsoWeek");
-    expect(panel).toContain("weekHeader");
+    expect(panel).toContain("${I18N}.colKw");
+    expect(panel).toContain("data-week-contrast={group.isoWeek}");
+    expect(panel).toContain("group.isoWeek % 2 === 0 ? WEEK_STRIPE_A : WEEK_STRIPE_B");
   });
 });

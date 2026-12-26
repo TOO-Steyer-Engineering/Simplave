@@ -59,8 +59,8 @@ describe("InventoryArticleCreateDialog chrome", () => {
 
     expect(articleNumber?.className).toMatch(/\bmin-h-8\b/);
     expect(articleNumber?.className).toMatch(/\bappearance-none\b/);
-    expect(articleNumber?.className).toMatch(/\brounded-lg\b/);
-    expect(articleNumber?.className).toContain("border-[color:var(--shell-border-strong)]");
+    expect(articleNumber?.className).toContain("rounded-[5px]");
+    expect(articleNumber?.className).toContain("border-[color:var(--input)]");
 
     const gridScroll = articleNumber?.closest(".grid")?.parentElement;
     expect(gridScroll?.className).toMatch(/\bshrink-0\b/);

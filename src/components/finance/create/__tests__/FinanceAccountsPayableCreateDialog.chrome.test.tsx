@@ -53,7 +53,7 @@ describe("FinanceAccountsPayableCreateDialog chrome", () => {
     });
     expect(invoiceNumber.closest("label")?.className).toMatch(/lg:col-span-2/);
     expect(invoiceNumber.className).toMatch(/min-h-8/);
-    expect(invoiceNumber.className).toContain("border-[color:var(--shell-border-strong)]");
+    expect(invoiceNumber.className).toContain("border-[color:var(--input)]");
 
     const amount = document.querySelector('input[type="number"]');
     expect(amount?.className).toMatch(/min-h-8/);

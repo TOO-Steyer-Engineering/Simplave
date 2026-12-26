@@ -175,6 +175,13 @@ describe("FinanceSteeringAttentionStrip (A11b)", () => {
         screen.getByRole("button", { name: "finance.steeringA10.attentionStrip.showHidden" })
       ).toBeTruthy()
     );
+    // Der Knopf ist gesperrt, solange das Ausblenden noch läuft.
+    await waitFor(() =>
+      expect(
+        (screen.getByRole("button", { name: "finance.steeringA10.attentionStrip.showHidden" }) as HTMLButtonElement)
+          .disabled
+      ).toBe(false)
+    );
     fireEvent.click(screen.getByRole("button", { name: "finance.steeringA10.attentionStrip.showHidden" }));
     await waitFor(() => expect(mockRestore).toHaveBeenCalledWith(["n1"]));
     await waitFor(() =>

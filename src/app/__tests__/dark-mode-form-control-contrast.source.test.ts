@@ -30,7 +30,7 @@ describe("Dark-Mode-Lesbarkeit nativer Formularfelder", () => {
   });
 
   it("setzt am shadcn-Input explizit text-foreground (nicht nur file:)", () => {
-    const className = inputSrc.match(/className=\{cn\(\s*"([^"]+)"/s)?.[1] ?? "";
+    const className = inputSrc.match(/className=\{cn\(\s*["`]([^"`]+)["`]/s)?.[1] ?? "";
     expect(className.replaceAll("file:text-foreground", "")).toMatch(/\btext-foreground\b/);
   });
 });

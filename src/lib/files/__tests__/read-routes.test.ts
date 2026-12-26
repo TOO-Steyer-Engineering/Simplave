@@ -70,7 +70,9 @@ function freshDb(): DbState {
     profile: { id: PROFILE_ID, display_name: "Mila Bauer", email: "mila@example.org" },
     settings: { files_module_enabled: true },
     space: { drive_id: COMPANY_DRIVE_ID },
-    permissions: new Set(["files.read", "files.write", "files.share", "files.manage"]),
+    // Büro-Konto: finance.read macht kaufmännische Namen wie „Angebot“ sichtbar
+    // (site-document-guard); die Baustellen-Sperre prüft ein eigener Fall.
+    permissions: new Set(["files.read", "files.write", "files.share", "files.manage", "finance.read"]),
   };
 }
 
@@ -629,6 +631,24 @@ ${davResponse(`/dav/spaces/${PERSONAL_DRIVE_ID}/Projekte/Angebot.pdf`, "Angebot.
     );
     const { entries } = (await response.json()) as { entries: Array<{ path: string }> };
     expect(entries.map((entry) => entry.path)).toEqual(["Projekte/Angebot.pdf"]);
+  });
+
+  it("blendet kaufmännische Dokumente für ein Konto ohne Finanzrechte aus", async () => {
+    db.permissions = new Set(["files.read", "files.write", "files.share", "files.manage"]);
+    ocis.propfind.set(
+      PERSONAL_DRIVE_ID,
+      `<?xml version="1.0"?>
+<d:multistatus xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns">
+${davResponse(`/dav/spaces/${PERSONAL_DRIVE_ID}/Projekte/`, "Projekte", true)}
+${davResponse(`/dav/spaces/${PERSONAL_DRIVE_ID}/Projekte/Angebot.pdf`, "Angebot.pdf", false)}
+</d:multistatus>`,
+    );
+    stubOcis(ocis);
+    const response = await (await loadRoute("list"))(
+      listRequest(`?driveId=${PERSONAL_DRIVE_ID}&path=Projekte`),
+    );
+    const { entries } = (await response.json()) as { entries: Array<{ path: string }> };
+    expect(entries).toEqual([]);
   });
 
   it("weist den reservierten Unternehmenspfad ERP ab, ohne oCIS nach Inhalt zu fragen", async () => {

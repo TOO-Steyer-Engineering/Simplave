@@ -56,12 +56,12 @@ describe("buildDocumentDetailCurrentFileSectionState", () => {
 });
 
 describe("resolvedCurrentFileActionVisibility — matrix A,B,E,F", () => {
-  it("Case A: download URL only", () => {
+  it("Case A: download URL only — Öffnen läuft dann über die Download-URL", () => {
     const v = resolvedCurrentFileActionVisibility(
       baseAttachment({ downloadUrl: "https://x/d", previewUrl: null })
     );
     expect(v.showDownloadAction).toBe(true);
-    expect(v.showPreviewAction).toBe(false);
+    expect(v.showPreviewAction).toBe(true);
     expect(v.showAnyAction).toBe(true);
   });
 

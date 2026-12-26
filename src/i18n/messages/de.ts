@@ -2427,7 +2427,7 @@ const de = {
     invoices: "Rechnungen",
     openItems: "Offene Posten",
     accountsPayable: "Verbindlichkeiten (AP)",
-    purchaseOrders: "Bestellungen",
+    purchaseOrders: "Lieferantenbestellungen",
     apLiabilitiesSteering: "AP-/Verbindlichkeits-Steering",
     receivablesReporting: "Forderungsreporting",
     receivablesAnalytics: "Receivables-Analyse",

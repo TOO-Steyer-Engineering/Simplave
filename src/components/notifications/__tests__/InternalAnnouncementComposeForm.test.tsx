@@ -74,8 +74,8 @@ describe("InternalAnnouncementComposeForm", () => {
     renderForm();
     const title = document.getElementById("internal-announcement-title");
     const link = document.getElementById("internal-announcement-link");
-    expect(title?.className).toContain("!border-[color:var(--shell-border-strong)]");
-    expect(link?.className).toContain("!border-[color:var(--shell-border-strong)]");
+    expect(title?.className).toContain("!border-[color:var(--input)]");
+    expect(link?.className).toContain("!border-[color:var(--input)]");
   });
 
   it("zeigt Abbrechen im Dialog-Footer", () => {

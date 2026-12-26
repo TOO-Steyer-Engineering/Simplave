@@ -98,14 +98,20 @@ describe("PayrollClient allowance dialog mount", () => {
     new URL("../../../app/(main)/dashboard/hr/hr-core-payroll/PayrollClient.tsx", import.meta.url),
     "utf8",
   );
+  const shell = readFileSync(
+    new URL("../../../components/shell/AreaCreateDialogsModules.tsx", import.meta.url),
+    "utf8",
+  );
 
   it("mounts the create dialog outside the periods-only tab block", () => {
-    const dialogIdx = src.indexOf("<PayrollAllowanceCreateDialog");
+    // Seit dem globalen "+ Neu" hängt der Dialog in der Shell und ist damit auf jedem Tab
+    // erreichbar; im Perioden-Tab des PayrollClient darf er nicht (wieder) landen.
+    expect(shell).toContain("<PayrollAllowanceCreateDialog");
+    expect(shell).toContain("createPayrollAllowanceAction");
     const periodsStart = src.indexOf('{activeTab === "periods" && (');
     const nextTab = src.indexOf('{activeTab === "data" && (');
-    expect(dialogIdx).toBeGreaterThan(-1);
     expect(periodsStart).toBeGreaterThan(-1);
     expect(nextTab).toBeGreaterThan(periodsStart);
-    expect(dialogIdx < periodsStart || dialogIdx > nextTab).toBe(true);
+    expect(src.slice(periodsStart, nextTab)).not.toContain("<PayrollAllowanceCreateDialog");
   });
 });

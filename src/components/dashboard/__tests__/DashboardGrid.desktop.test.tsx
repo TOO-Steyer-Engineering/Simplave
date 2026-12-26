@@ -124,7 +124,8 @@ describe("DashboardGrid desktop scroll", () => {
     const moduleHeader = container.querySelector("[data-simplave-module-page-header]");
     const customize = screen.getByRole("button", { name: "dashboard.builder.customize" });
     expect(moduleHeader).not.toBeNull();
-    expect(moduleHeader?.querySelector("h1")?.textContent).toBe("Leitstand");
+    // Der Modulname steht in der oberen Leiste; die Kopfzeile zeigt Datum und Kalenderwoche.
+    expect(moduleHeader?.textContent).toContain("nav.simplave.week");
     expect(moduleHeader?.contains(customize)).toBe(true);
   });
 });

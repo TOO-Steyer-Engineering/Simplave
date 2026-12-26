@@ -1270,8 +1270,9 @@ describe("InternalChatPanel", () => {
     window.dispatchEvent(openChatEvent("dm-1"));
 
     const composer = await screen.findByTestId("internal-chat-composer");
-    expect(composer.contains(screen.getByTestId("internal-chat-call-audio"))).toBe(true);
-    expect(composer.contains(screen.getByTestId("internal-chat-call-video"))).toBe(true);
+    // Die Anruf-Knöpfe erscheinen erst nach dem Laden des Raums: warten statt sofort suchen.
+    expect(composer.contains(await screen.findByTestId("internal-chat-call-audio"))).toBe(true);
+    expect(composer.contains(await screen.findByTestId("internal-chat-call-video"))).toBe(true);
   });
 
   it("zeigt Personen als Zeilen in der linken Leiste statt im Modal", async () => {

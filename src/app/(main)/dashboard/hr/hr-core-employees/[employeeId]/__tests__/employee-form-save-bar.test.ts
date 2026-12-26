@@ -13,9 +13,14 @@ describe("employee detail section save bar", () => {
     expect(EMPLOYEE_FORM_SAVE_BAR_CLASS).toContain("justify-end");
   });
 
-  it("uses the shared save bar on core, org, profile, and employment tabs", () => {
-    expect(clientSrc).toContain("import { EmployeeFormSaveBar } from \"./EmployeeFormSaveBar\"");
-    expect(clientSrc.match(/<EmployeeFormSaveBar /g)?.length).toBe(4);
+  it("saves core, org and profile through one primary button in the action bar", () => {
+    // Speichern sitzt in der Fußleiste und schickt das Formular des aktiven Tabs ab.
+    const actionBar = readFileSync(new URL("../../EmployeeDetailActionBar.tsx", import.meta.url), "utf8");
+    expect(clientSrc).toContain('<form id="employee-detail-form-core"');
+    expect(clientSrc).toContain('<form id="employee-detail-form-org"');
+    expect(clientSrc).toContain('<form id="employee-detail-form-profile"');
+    expect(actionBar).toContain("employeeDetailTabFormId(tab)");
+    expect(actionBar).toMatch(/type="submit"\s+form=\{activeTabFormId\}\s+size="sm"\s+variant="default"/);
   });
 
   it("does not mix outline Speichern buttons on the identity tabs", () => {

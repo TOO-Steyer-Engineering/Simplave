@@ -59,7 +59,10 @@ describe("Dokumentdetail-Chrome", () => {
   });
 
   it("setzt Footer Netto/Brutto unter Stückpreis und Beträge unter Zeilen-Netto", () => {
-    expect(lineItems).toMatch(/colSpan=\{canEdit \? colSpan - 3 : colSpan - 2\}/);
+    // #, Beschreibung, Menge | Einheit, Stückpreis | Netto | (USt) | (Aktionen)
+    expect(lineItems).toMatch(/const countSpan = 3;/);
+    expect(lineItems).toMatch(/const labelSpan = 2;/);
+    expect(lineItems).toMatch(/<AppTableCell colSpan=\{labelSpan\}>\{t\("finance\.net"\)\}<\/AppTableCell>/);
     expect(lineItems).toMatch(/\{canEdit \? <AppTableCell \/> : null\}/);
   });
 

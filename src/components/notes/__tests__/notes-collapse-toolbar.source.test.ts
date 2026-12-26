@@ -4,16 +4,21 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 describe("Notes collapse toolbar row", () => {
-  it("legt Meine Notizen und Verknüpft-mit in die Collapse-Zeilen", () => {
+  it("ersetzt die Collapse-Zeilen durch den Ordner-Explorer mit Bereichsnamen", () => {
+    // Die einklappbaren Spalten (Meine Notizen / Verknüpft mit) sind im
+    // NotesFolderExplorer aufgegangen; Bereiche erscheinen dort als Einträge.
     const client = readFileSync(
       join(process.cwd(), "src/app/(main)/dashboard/notes/NotesClient.tsx"),
       "utf8",
     );
-    expect(client).toMatch(/mb-2 flex min-w-0 shrink-0 items-center gap-1\.5[\s\S]*notes\.tree\.personalRoot/);
-    expect(client).toMatch(/hidePersonalHeading=\{!isMobile\}/);
-    expect(client).toMatch(
-      /mb-2 flex min-w-0 shrink-0 items-center gap-1\.5[\s\S]*FolderLinksBar[\s\S]*notes\.layout\.collapseList/,
+    const explorer = readFileSync(
+      join(process.cwd(), "src/components/notes/NotesFolderExplorer.tsx"),
+      "utf8",
     );
+    expect(client).toContain("<NotesFolderExplorer");
+    expect(client).not.toContain("notes.layout.collapseList");
+    expect(explorer).toContain('t("notes.tree.personalRoot")');
+    expect(explorer).toContain('t("notes.tree.companyRoot")');
   });
 
   it("nutzt NotesLinkToolbarButton statt ShellHeaderInset im Phone-Dock", () => {

@@ -552,9 +552,10 @@ describe("MainShell tablet chrome", () => {
   });
 
   it("dockt Heute am Desktop links und klappt es über die Topbar zu", () => {
+    // Breiter Desktop (ab 1280px): Heute-Spalte standardmäßig offen.
     layoutMock.mockReturnValue("desktop");
     isMobileMock.mockReturnValue(false);
-    showDayColumnMock.mockReturnValue(false);
+    showDayColumnMock.mockReturnValue(true);
     const { container } = render(
       <MainShell sections={overviewSection}>
         <div>Seiteninhalt</div>

@@ -105,7 +105,9 @@ function freshDb(): DbState {
     identities: [
       { profile_id: TOM_PROFILE_ID, tenant_id: TENANT_ID, ocis_user_id: TOM_OCIS_ID },
     ],
-    permissions: new Set(["files.read", "files.write", "files.share", "files.manage"]),
+    // Büro-Konto: finance.read macht kaufmännische Namen wie „Angebot“ sichtbar
+    // (site-document-guard); die Baustellen-Sperre prüft ein eigener Fall.
+    permissions: new Set(["files.read", "files.write", "files.share", "files.manage", "finance.read"]),
     writes: [],
   };
 }
@@ -833,6 +835,18 @@ describe("POST /share", () => {
     // Token des Aufrufs, nicht an der Absicht des Codes.
     expect(rolesOf(invite.token)).toEqual(["ocisUser"]);
     expect(subjectOf(invite.token)).toBe(PROFILE_ID);
+  });
+
+  it("teilt kein kaufmännisches Dokument aus einem Konto ohne Finanzrechte", async () => {
+    // Dieselbe Antwort wie bei einem fehlenden Pfad, und kein Aufruf an oCIS.
+    db.permissions = new Set(["files.read", "files.write", "files.share", "files.manage"]);
+    stubOcis(ocis);
+    const handler = await shareHandler("POST");
+    const response = await handler(
+      postRequest(fileQuery, { profileId: TOM_PROFILE_ID, role: "viewer" }),
+    );
+    expect(response.status).toBe(404);
+    expect(ocis.invites).toHaveLength(0);
   });
 
   it("nimmt die Zielangabe nur aus dem Koerper, nicht aus der Abfragezeichenkette", async () => {

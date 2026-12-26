@@ -43,7 +43,7 @@ describe("InventoryReservationCreateDialog chrome", () => {
 
     const select = document.querySelector('select[name="warehouse_id"]');
     expect(select?.className).toMatch(/\bh-8\b/);
-    expect(select?.className).toMatch(/\brounded-lg\b/);
-    expect(select?.className).toContain("border-[color:var(--shell-border-strong)]");
+    expect(select?.className).toContain("rounded-[5px]");
+    expect(select?.className).toContain("border-[color:var(--input)]");
   });
 });

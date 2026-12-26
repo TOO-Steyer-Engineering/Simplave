@@ -1,5 +1,5 @@
 -- Work-collection favorites (user-scoped, tenant-scoped), mirror of project_favorites.
--- File: 20260911120000_work_collection_favorites.sql
+-- File: 20260911120001_work_collection_favorites.sql (vorher 20260911120000, Nummer kollidierte mit global_search_documents_v2)
 -- Idempotent.
 
 begin;

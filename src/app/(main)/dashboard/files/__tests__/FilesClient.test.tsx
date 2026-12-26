@@ -254,13 +254,35 @@ const shareReadCalls = () =>
   shareCalls().filter((call) => call.method === "GET" && call.url.startsWith("/api/files/share?"));
 
 /**
+ * Die Aktionen einer Zeile stehen im ⋮-Menü (0 = Ordner, 1 = Datei).
+ * Liefert die Beschriftungen der Einträge und schließt das Menü wieder nicht:
+ * ein anschließender Klick auf einen Eintrag geht über `clickRowAction`.
+ */
+async function rowActionLabels(index: number): Promise<string[]> {
+  fireEvent.click(screen.getAllByRole("button", { name: T.actions.more })[index]);
+  const menu = await screen.findByRole("menu");
+  const labels = within(menu)
+    .getAllByRole("menuitem")
+    .map((item) => item.textContent ?? "");
+  fireEvent.keyDown(menu, { key: "Escape" });
+  await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+  return labels;
+}
+
+async function clickRowAction(index: number, label: string) {
+  fireEvent.click(screen.getAllByRole("button", { name: T.actions.more })[index]);
+  const menu = await screen.findByRole("menu");
+  fireEvent.click(within(menu).getByRole("menuitem", { name: label }));
+}
+
+/**
  * Oeffnet den Dialog fuer die **Datei** -- die zweite Zeile der Liste.
  *
  * Gewartet wird auf den Dialog und danach auf seinen geladenen Inhalt: vorher
  * stehen weder Auswahlliste noch bestehende Freigaben.
  */
 async function openShareDialog() {
-  fireEvent.click(screen.getAllByRole("button", { name: T.actions.share })[1]);
+  await clickRowAction(1, T.actions.share);
   const dialog = await screen.findByRole("dialog");
   await waitFor(() => expect(shareReadCalls()).not.toHaveLength(0));
   return dialog;
@@ -430,15 +452,25 @@ describe("FilesClient: Navigation", () => {
   it("kodiert Bereich und Pfad im Download genau einmal", async () => {
     await renderLoaded();
 
-    const link = screen.getByRole("link", { name: T.actions.download });
-    const href = new URL(link.getAttribute("href") ?? "", "http://localhost");
+    // Herunterladen ist ein Menüeintrag, der einen unsichtbaren Verweis klickt.
+    const downloads: string[] = [];
+    const click = vi
+      .spyOn(HTMLAnchorElement.prototype, "click")
+      .mockImplementation(function (this: HTMLAnchorElement) {
+        downloads.push(this.getAttribute("href") ?? "");
+      });
+    await clickRowAction(1, T.actions.download);
+    click.mockRestore();
+    expect(downloads).toHaveLength(1);
+    const raw = downloads[0];
+    const href = new URL(raw, "http://localhost");
     expect(href.pathname).toBe("/api/files/download");
     // Aus der Adresse zurueckgelesen muessen wieder genau die Werte
     // herauskommen, die die Liste geliefert hat.
     expect(href.searchParams.get("driveId")).toBe("personal$1");
     expect(href.searchParams.get("path")).toBe(FILE.path);
     // Und roh betrachtet genau einmal kodiert -- `%2523` waere zweimal.
-    expect(link.getAttribute("href")).toContain("Angebot%20%231.pdf");
+    expect(raw).toContain("Angebot%20%231.pdf");
   });
 
   it("bietet fuer einen Ordner keinen Download an", async () => {
@@ -538,9 +570,12 @@ describe("FilesClient: Rechte", () => {
     const { container } = await renderLoaded(false);
 
     expect(screen.queryByRole("button", { name: T.actions.newFolder })).toBeNull();
-    expect(screen.queryByRole("button", { name: T.actions.rename })).toBeNull();
-    expect(screen.queryByRole("button", { name: T.actions.delete })).toBeNull();
     expect(screen.queryByRole("button", { name: T.actions.upload })).toBeNull();
+    for (const row of [0, 1]) {
+      const labels = await rowActionLabels(row);
+      expect(labels).not.toContain(T.actions.rename);
+      expect(labels).not.toContain(T.actions.delete);
+    }
     // Und keine Dateiauswahl, die sich auch ohne Knopf ausloesen liesse.
     expect(container.querySelector('input[type="file"]')).toBeNull();
     // Lesen bleibt vollstaendig moeglich.
@@ -555,8 +590,11 @@ describe("FilesClient: Rechte", () => {
     expect(screen.getByRole("button", { name: T.actions.newFolder })).toBeTruthy();
     expect(screen.getByRole("button", { name: T.actions.upload })).toBeTruthy();
     expect(container.querySelector('input[type="file"]')).toBeTruthy();
-    expect(screen.getAllByRole("button", { name: T.actions.rename })).toHaveLength(2);
-    expect(screen.getAllByRole("button", { name: T.actions.delete })).toHaveLength(2);
+    for (const row of [0, 1]) {
+      const labels = await rowActionLabels(row);
+      expect(labels).toContain(T.actions.rename);
+      expect(labels).toContain(T.actions.delete);
+    }
   });
 
   it("haelt Hochladen auf dem Handy versteckt und ohne native Beschriftung", async () => {
@@ -618,7 +656,7 @@ describe("FilesClient: Dateioperationen", () => {
   it("benennt ueber den JSON-Koerper um und schickt nur den neuen Namen", async () => {
     await renderLoaded();
 
-    fireEvent.click(screen.getAllByRole("button", { name: T.actions.rename })[1]);
+    await clickRowAction(1, T.actions.rename);
     fireEvent.change(await screen.findByRole("textbox"), { target: { value: "Angebot #2.pdf" } });
     fireEvent.click(screen.getByRole("button", { name: de.common.save }));
 
@@ -638,7 +676,7 @@ describe("FilesClient: Dateioperationen", () => {
     const confirmed = vi.spyOn(window, "confirm").mockReturnValue(true);
     await renderLoaded();
 
-    fireEvent.click(screen.getAllByRole("button", { name: T.actions.delete })[0]);
+    await clickRowAction(0, T.actions.delete);
 
     await waitFor(() => {
       const removed = calls.find((call) => call.method === "DELETE");
@@ -735,7 +773,7 @@ describe("FilesClient: Dateioperationen", () => {
     vi.spyOn(window, "confirm").mockReturnValue(false);
     await renderLoaded();
 
-    fireEvent.click(screen.getAllByRole("button", { name: T.actions.delete })[0]);
+    await clickRowAction(0, T.actions.delete);
 
     expect(calls.some((call) => call.method === "DELETE")).toBe(false);
   });
@@ -745,7 +783,9 @@ describe("FilesClient: Teilen", () => {
   it("zeigt ohne files.share keinen Weg zum Teilen", async () => {
     await renderLoaded(true, false);
 
-    expect(screen.queryByRole("button", { name: T.actions.share })).toBeNull();
+    for (const row of [0, 1]) {
+      expect(await rowActionLabels(row)).not.toContain(T.actions.share);
+    }
     // Und ohne den Eintrag gibt es auch keinen Aufruf, der eine Freigabe
     // vorbereiten wuerde: die Auswahlliste der Kolleginnen bleibt ungelesen.
     expect(shareCalls()).toHaveLength(0);
@@ -754,9 +794,12 @@ describe("FilesClient: Teilen", () => {
   it("bietet Teilen auch ohne Schreibrecht an -- es ist ein eigenes Recht", async () => {
     await renderLoaded(false, true);
 
-    expect(screen.getAllByRole("button", { name: T.actions.share })).toHaveLength(2);
-    expect(screen.queryByRole("button", { name: T.actions.rename })).toBeNull();
-    expect(screen.queryByRole("button", { name: T.actions.delete })).toBeNull();
+    for (const row of [0, 1]) {
+      const labels = await rowActionLabels(row);
+      expect(labels).toContain(T.actions.share);
+      expect(labels).not.toContain(T.actions.rename);
+      expect(labels).not.toContain(T.actions.delete);
+    }
   });
 
   it("liest Auswahlliste und bestehende Freigaben erst beim Oeffnen", async () => {
@@ -989,7 +1032,10 @@ describe("FilesClient: Fehlerverhalten", () => {
     installFetch(() => ({ status: 502, json: { error: "ocis_unavailable" } }));
     renderExplorer();
 
-    expect(await screen.findByText(T.offline)).toBeTruthy();
+    // Ohne Bereiche steht das Banner des Explorers selbst da, mit dem Hinweis zur
+    // Einrichtung im selben Absatz.
+    const banner = await screen.findByText((text) => text.startsWith(T.offline));
+    expect(banner.textContent).toContain(T.offlineHint);
   });
 
   it("uebersetzt jeden anderen Fehlercode und zeigt ihn nie roh", async () => {

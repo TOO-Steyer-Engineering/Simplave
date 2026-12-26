@@ -5,6 +5,9 @@ import { describe, expect, it, vi } from "vitest";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 
 vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => false }));
+vi.mock("@/i18n/useT", () => ({
+  useT: () => (key: string) => key,
+}));
 
 function classOfContent() {
   return document.querySelector('[data-slot="sheet-content"]')?.className ?? "";

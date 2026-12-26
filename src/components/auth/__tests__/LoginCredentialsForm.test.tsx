@@ -26,7 +26,7 @@ describe("LoginCredentialsForm", () => {
       expect(field?.className).toMatch(/\bmin-h-10\b/);
       expect(field?.className).not.toMatch(/\bh-8\b/);
       expect(field?.className).toContain("border-[color:var(--shell-border-strong)]");
-      expect(field?.className).toMatch(/\bfocus-visible:ring-3\b/);
+      expect(field?.className).toMatch(/\bfocus-visible:outline-2\b/);
       expect(field?.className).toMatch(/\bselection:bg-primary\b/);
     }
   });

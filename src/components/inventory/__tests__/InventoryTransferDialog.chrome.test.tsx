@@ -44,8 +44,8 @@ describe("InventoryTransferDialog chrome", () => {
     for (const id of ["from_warehouse_id", "to_warehouse_id"]) {
       const select = document.getElementById(id);
       expect(select?.className).toMatch(/\bh-8\b/);
-      expect(select?.className).toMatch(/\brounded-lg\b/);
-      expect(select?.className).toContain("border-[color:var(--shell-border-strong)]");
+      expect(select?.className).toContain("rounded-[5px]");
+      expect(select?.className).toContain("border-[color:var(--input)]");
     }
   });
 });

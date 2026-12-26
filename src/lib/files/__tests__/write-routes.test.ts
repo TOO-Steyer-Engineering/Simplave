@@ -72,7 +72,9 @@ function freshDb(): DbState {
     profile: { id: PROFILE_ID, display_name: "Mila Bauer", email: "mila@example.org" },
     settings: { files_module_enabled: true },
     space: { drive_id: COMPANY_DRIVE_ID },
-    permissions: new Set(["files.read", "files.write", "files.share", "files.manage"]),
+    // Büro-Konto: finance.read macht kaufmännische Namen wie „Angebot“ sichtbar
+    // (site-document-guard); die Baustellen-Sperre prüft ein eigener Fall.
+    permissions: new Set(["files.read", "files.write", "files.share", "files.manage", "finance.read"]),
   };
 }
 

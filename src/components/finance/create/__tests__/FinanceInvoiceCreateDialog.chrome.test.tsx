@@ -41,7 +41,7 @@ describe("FinanceInvoiceCreateDialog chrome", () => {
     );
     expect(numberInput?.closest("label")?.className).toMatch(/\blg:col-span-2\b/);
     expect(numberInput?.className).toMatch(/\bmin-h-8\b/);
-    expect(numberInput?.className).toContain("border-[color:var(--shell-border-strong)]");
+    expect(numberInput?.className).toContain("border-[color:var(--input)]");
 
     const subject = document.querySelector(
       `input[placeholder="${de.finance.common.subjectPlaceholder}"]`,

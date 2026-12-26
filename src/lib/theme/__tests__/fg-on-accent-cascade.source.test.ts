@@ -2,10 +2,10 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const css = readFileSync(new URL("../../../app/globals.css", import.meta.url), "utf8");
-const buttonSrc = readFileSync(
-  new URL("../../../components/ui/button.tsx", import.meta.url),
-  "utf8",
-);
+// Varianten liegen in button-classes.ts; button.tsx setzt sie nur zusammen.
+const buttonSrc =
+  readFileSync(new URL("../../../components/ui/button.tsx", import.meta.url), "utf8") +
+  readFileSync(new URL("../../../components/ui/button-classes.ts", import.meta.url), "utf8");
 
 function stripCssComments(source: string): string {
   return source.replace(/\/\*[\s\S]*?\*\//g, "");
@@ -64,7 +64,8 @@ const BUTTON_INHERIT = /button\s*\{\s*color:\s*inherit\s*;?\s*\}/;
 describe("Primär-Button-Text folgt --fg-on-accent", () => {
   it("setzt den Default-Button auf text-[var(--fg-on-accent)]", () => {
     expect(buttonSrc).toContain(
-      "border-[var(--theme-brand-primary)] bg-[var(--theme-brand-primary)] text-[var(--fg-on-accent)]",
+      // Abgedunkelte Markenfarbe, damit Weiß darauf ≥ 4.5:1 erreicht (globals.css).
+      "border-[var(--theme-button-primary-bg)] bg-[var(--theme-button-primary-bg)] text-[var(--fg-on-accent)]",
     );
   });
 

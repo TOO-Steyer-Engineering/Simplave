@@ -116,6 +116,14 @@ describe("Erreichbarkeit ohne ERP-Sitzung", () => {
     // dass EasyERP eine Weiterleitung zur Anmeldeseite geschickt hat.
     expect(proxyConfig.matcher.length).toBeGreaterThan(0);
     for (const eintrag of proxyConfig.matcher) {
+      if (typeof eintrag !== "string") {
+        // Einzige Ausnahme: der Server-Action-Wächter (Befund B-12). Er greift nur
+        // mit dem Kopf `next-action`, den oCIS nie schickt.
+        expect(eintrag.has, JSON.stringify(eintrag)).toEqual([
+          { type: "header", key: "next-action" },
+        ]);
+        continue;
+      }
       expect(eintrag, eintrag).toMatch(/^\/[a-z-]+(\/:path\*)?$/u);
       const praefix = eintrag.replace("/:path*", "");
       for (const pfad of OEFFENTLICHE_PFADE) {

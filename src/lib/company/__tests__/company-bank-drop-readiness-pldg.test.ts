@@ -139,8 +139,14 @@ describe("PLDG-07: Audit-Script erkennt unerlaubte Legacy-Nutzung", () => {
 
 describe("PLDG-07: Review-Status-Migration Idempotenz", () => {
   it("Migration 20260326120000 nutzt ADD COLUMN IF NOT EXISTS und idempotente CONSTRAINT", () => {
-    const migrationPath = join(root, "database", "migrations", "20260326120000_company_bank_migration_review_lifecycle.sql");
-    const sql = existsSync(migrationPath) ? readFileSync(migrationPath, "utf8") : "";
+    // Seit dem Schema-Squash liegt die Migration im Archiv (Inhalt steckt in der Baseline).
+    const filename = "20260326120000_company_bank_migration_review_lifecycle.sql";
+    const migrationPath = [
+      join(root, "database", "migrations", filename),
+      join(root, "database", "migrations_archive", filename),
+    ].find((candidate) => existsSync(candidate));
+    expect(migrationPath, filename).toBeDefined();
+    const sql = readFileSync(migrationPath as string, "utf8");
     expect(sql).toContain("ADD COLUMN IF NOT EXISTS");
     expect(sql).toContain("DROP CONSTRAINT IF EXISTS");
     expect(sql).toContain("accepted_legacy_empty");

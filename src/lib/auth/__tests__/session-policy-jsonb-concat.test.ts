@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const sql = readFileSync(
-  join(process.cwd(), "database/migrations/20260907140000_session_policy_jsonb_concat.sql"),
+  join(process.cwd(), "database/migrations/20260907140001_session_policy_jsonb_concat.sql"),
   "utf8",
 );
 

@@ -126,6 +126,6 @@ describe("FinanceDocumentCreateDialogFrame footer bleed", () => {
     expect(input?.className).toMatch(/\bh-8\b/);
     expect(input?.className).toMatch(/\bmin-h-8\b/);
     expect(input?.className).toMatch(/\bappearance-none\b/);
-    expect(input?.className).toContain("border-[color:var(--shell-border-strong)]");
+    expect(input?.className).toContain("border-[color:var(--input)]");
   });
 });

@@ -1,7 +1,7 @@
 -- json || json existiert in Postgres nicht; || gilt für jsonb.
 -- touch_session_activity / get_my_session_policy concatinierten json-Werte
 -- und scheiterten bei jedem Seitenaufruf.
--- File: 20260907140000_session_policy_jsonb_concat.sql
+-- File: 20260907140001_session_policy_jsonb_concat.sql (vorher 20260907140000, Nummer kollidierte mit der DATEV-Migration)
 --
 -- Idempotent.
 

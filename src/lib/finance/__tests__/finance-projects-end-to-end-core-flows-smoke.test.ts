@@ -2,6 +2,9 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { Routes } from "@/lib/routes";
+import { mapProjectPathToTab } from "@/lib/nav/arni-menu-ia";
+import { PARTNER_L3_LEGACY_ROUTES } from "@/lib/nav/module-hub-tabs";
+import { buildProjectAdminDeepLinks } from "@/lib/projects/project-admin-dashboard";
 import { FINANCE_PROJECTS_E2E_CORE_FLOWS_SMOKE_REGISTRY } from "@/lib/finance/finance-projects-end-to-end-core-flows-smoke-scope";
 
 const ROOT = resolve(__dirname, "../../../..");
@@ -33,11 +36,14 @@ describe("E2E core flows smoke (closure 12)", () => {
       expect(bva).toContain("/dashboard/finance/budget-vs-actual");
       expect(bva).toContain("projectId=");
 
-      const commercials = src("src/app/(main)/dashboard/projects/[projectId]/commercials/page.tsx");
-      expect(commercials).toMatch(/requireProjectsRead/);
-      expect(commercials).toContain("Routes.finance.budgetVsActual");
-      expect(commercials).toContain("encodeURIComponent(projectId)");
-      expect(commercials).toContain("/commercials/budget-forecast");
+      // Commercials ist der Projekt-Tab "admin"; die Projektseite prüft projects.read.
+      expect(mapProjectPathToTab(`/dashboard/projects/${projectId}/commercials`, projectId)).toEqual({ tab: "admin" });
+      const projectPage = src("src/app/(main)/dashboard/projects/[projectId]/page.tsx");
+      expect(projectPage).toMatch(/async function AdminPanel[\s\S]*?requireProjectsRead[\s\S]*?<ProjectAdminDashboard/);
+      const links = buildProjectAdminDeepLinks({ projectId, scenarioId: null, yearMonth: "2026-12" });
+      expect(links.financeBvA).toContain(`${Routes.finance.budgetVsActual}?`);
+      expect(links.financeBvA).toContain(`projectId=${projectId}`);
+      expect(links.budgetForecast).toBe(Routes.projects.projectCommercialsBudget(projectId));
     });
   });
 
@@ -46,15 +52,19 @@ describe("E2E core flows smoke (closure 12)", () => {
       const projectId = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee";
       const path = `/dashboard/projects/${projectId}/work/abnahmen`;
       expect(path).toMatch(/\/work\/abnahmen$/);
-      const page = src("src/app/(main)/dashboard/projects/[projectId]/work/abnahmen/page.tsx");
-      expect(page).toMatch(/requireProjectsRead/);
+      const legacy = src("src/app/(main)/dashboard/projects/[projectId]/work/abnahmen/page.tsx");
+      expect(legacy).toContain("legacyProjectPathToCanonical");
+      // Ziel ist die Projektseite; sie prüft projects.read vor jedem Tab.
+      const projectPage = src("src/app/(main)/dashboard/projects/[projectId]/page.tsx");
+      expect(projectPage).toMatch(/export default async function ProjectDetailPage[\s\S]*?requireProjectsRead/);
     });
   });
 
   describe("SMOKE-FN-01: Finance -> Documents Hub -> document paths", () => {
     it("maps hub tiles to Routes.finance document-family paths", () => {
-      const page = src("src/app/(main)/dashboard/finance/documents/page.tsx");
-      expect(page).toMatch(/requireFinanceRead/);
+      expect(src("src/app/(main)/dashboard/finance/documents/page.tsx")).toMatch(/requireFinanceRead/);
+      // Kacheln/Zeilen des Hubs kommen aus documents-hub-table-rows.
+      const page = src("src/lib/finance/documents-hub-table-rows.ts");
       expect(page).toContain("Routes.finance.documents");
       expect(page).toContain("/inbox");
       expect(page).toContain("Routes.finance.documentRegistry");
@@ -70,9 +80,12 @@ describe("E2E core flows smoke (closure 12)", () => {
   describe("SMOKE-FN-02: Finance -> Partners -> Customers / Vendors", () => {
     it("links partners hub tiles to customers and vendors routes", () => {
       const page = src("src/app/(main)/dashboard/finance/partners/page.tsx");
-      expect(page).toMatch(/requireFinanceRead/);
-      expect(page).toContain(`href: Routes.finance.customers`);
-      expect(page).toContain(`href: Routes.finance.vendors`);
+      expect(page).toContain("<FinanceCustomersListPanel");
+      expect(page).toContain("<FinanceVendorsListPanel");
+      expect(src("src/app/(main)/dashboard/finance/customers/FinanceCustomersListPanel.tsx")).toMatch(/requireFinanceRead/);
+      expect(src("src/app/(main)/dashboard/finance/finance-core-vendors/FinanceVendorsListPanel.tsx")).toMatch(/requireFinanceRead/);
+      expect(PARTNER_L3_LEGACY_ROUTES.customers).toBe(Routes.finance.customers);
+      expect(PARTNER_L3_LEGACY_ROUTES.vendors).toBe(Routes.finance.vendors);
       expect(Routes.finance.customers).toBe("/dashboard/finance/customers");
       expect(Routes.finance.vendors).toContain("finance-core-vendors");
     });
@@ -96,9 +109,12 @@ describe("E2E core flows smoke (closure 12)", () => {
 
   describe("SMOKE-CR-01: Commercials -> Finance Budget-vs-Actual", () => {
     it("keeps BvA deep-link with projectId and finance page gated", () => {
-      const commercials = src("src/app/(main)/dashboard/projects/[projectId]/commercials/page.tsx");
-      expect(commercials).toContain("Routes.finance.budgetVsActual");
-      expect(commercials).toContain("encodeURIComponent(projectId)");
+      const projectId = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee";
+      const links = buildProjectAdminDeepLinks({ projectId, scenarioId: "s1", yearMonth: "2026-12" });
+      const url = new URL(links.financeBvA, "https://x.example");
+      expect(url.pathname).toBe(Routes.finance.budgetVsActual);
+      expect(url.searchParams.get("projectId")).toBe(projectId);
+      expect(src("src/lib/projects/project-admin-dashboard.ts")).toContain("Routes.finance.budgetVsActual");
 
       const bva = src("src/app/(main)/dashboard/finance/budget-vs-actual/page.tsx");
       expect(bva).toMatch(/requireFinanceRead/);

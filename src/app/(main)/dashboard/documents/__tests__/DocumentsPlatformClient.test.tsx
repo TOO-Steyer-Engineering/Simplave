@@ -52,7 +52,9 @@ describe("DocumentsPlatformClient Upload-Button", () => {
     );
 
     const upload = screen.getByRole("button", { name: de.documentsPlatform.submitUpload });
-    expect(upload.className).toContain("bg-card");
+    // Outline-Variante: transparente Fläche statt Primär-Füllung.
+    expect(upload.className).toContain("bg-transparent");
     expect(upload.className).not.toContain("bg-primary");
+    expect(upload.className).not.toContain("bg-[var(--theme-button-primary-bg)]");
   });
 });

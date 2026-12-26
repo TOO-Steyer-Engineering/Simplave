@@ -69,14 +69,16 @@ describe("Post-Closure 03a — Reports/Exports smoke deepening", () => {
   });
 
   describe("RPT-03A-03: Projects reports", () => {
-    it("status, milestones, budget-vs-ist pages nutzen requireProjectsRead", () => {
+    it("status, milestones pages nutzen requireProjectsRead; budget-vs-ist leitet auf geschützte Finanz-Seite", () => {
       for (const rel of [
         "src/app/(main)/dashboard/projects/reports/status/page.tsx",
         "src/app/(main)/dashboard/projects/reports/milestones/page.tsx",
-        "src/app/(main)/dashboard/projects/reports/budget-vs-ist/page.tsx",
       ]) {
         expect(src(rel), rel).toMatch(/requireProjectsRead/);
       }
+      const alias = src("src/app/(main)/dashboard/projects/reports/budget-vs-ist/page.tsx");
+      expect(alias).toMatch(/redirect\(\s*Routes\.finance\.budgetVsActual\s*\)/);
+      expect(src("src/app/(main)/dashboard/finance/budget-vs-actual/page.tsx")).toMatch(/requireFinanceRead/);
     });
 
     // Projects+ ist entfallen: kpi-cockpit, heatmaps und snapshots sind Standard.

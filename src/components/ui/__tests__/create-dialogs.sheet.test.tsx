@@ -374,7 +374,7 @@ describe("kurze Create-Flows als rechte Leiste", () => {
 
     for (const field of [code, name]) {
       expect(field?.className).toMatch(/\bmin-h-8\b/);
-      expect(field?.className).toMatch(/\brounded-lg\b/);
+      expect(field?.className).toContain("rounded-[5px]");
       expect(field?.className).toMatch(/\bappearance-none\b/);
       expect(field?.className).toContain("border-[color:var(--input)]");
     }

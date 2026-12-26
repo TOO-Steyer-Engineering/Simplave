@@ -102,8 +102,13 @@ vi.mock("@/lib/ai/ai-chat-bridge-context", () => ({
   useAiChatBridgeOptional: () => null,
 }));
 
+vi.mock("@/components/mail/calendar/CalendarComposeDialog", () => ({
+  CalendarComposeDialog: () => null,
+}));
+
 vi.mock("@/components/mail/MailComposeProvider", () => ({
   MailComposeProvider: ({ children }: { children: ReactNode }) => children,
+  useMailCompose: () => null,
 }));
 
 vi.mock("@/components/ai/AtlasDialogProvider", () => ({

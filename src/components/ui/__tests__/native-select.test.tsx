@@ -9,7 +9,7 @@ import { formDialogControlClass, formSheetControlClass } from "@/lib/ui/dialog-f
 import { cn } from "@/lib/utils";
 
 describe("NativeSelect sheet chrome", () => {
-  it("keeps h-8 rounded-lg when only formSheetControlClass is passed", () => {
+  it("keeps h-8 rounded-[5px] when only formSheetControlClass is passed", () => {
     const { container } = render(
       <NativeSelect
         id="from_warehouse_id"
@@ -21,9 +21,9 @@ describe("NativeSelect sheet chrome", () => {
     const select = container.querySelector("#from_warehouse_id");
 
     expect(select?.className).toMatch(/\bh-8\b/);
-    expect(select?.className).toMatch(/\brounded-lg\b/);
+    expect(select?.className).toContain("rounded-[5px]");
     expect(select?.className).toMatch(/\bborder\b/);
-    expect(select?.className).toContain("border-[color:var(--shell-border-strong)]");
+    expect(select?.className).toContain("border-[color:var(--input)]");
   });
 
   it("reserves right padding for the chevron when shell tab chrome passes px-2.5", () => {

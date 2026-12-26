@@ -28,7 +28,9 @@ describe("Zurück-Chrome nutzt BackButton", () => {
   it("ersetzt Text-Zurück in der Dateiablage und Ghost-Zurück im Chat", () => {
     const files = read("src/app/(main)/dashboard/files/FilesClient.tsx");
     const chat = read("src/components/chat/InternalChatPanel.tsx");
-    expect(files).toContain("BackButton");
+    // Dateiablage: Navigation nur noch über Breadcrumb, kein Zurück-Knopf
+    // (siehe files-client-mobile.source.test.ts), also auch kein Text-Zurück.
+    expect(files).toContain("<FilesBreadcrumb");
     expect(files).not.toMatch(/variant="ghost"[\s\S]{0,120}\{t\("common.back"\)\}/);
     expect(chat).toContain("BackButton");
     expect(chat).not.toMatch(

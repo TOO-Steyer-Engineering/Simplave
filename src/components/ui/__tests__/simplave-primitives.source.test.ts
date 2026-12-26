@@ -4,7 +4,9 @@ import { describe, expect, it } from "vitest";
 describe("Simplave primitives", () => {
   it("gives cards/inputs/dialogs the same 5px radius as buttons and hub tiles", () => {
     const card = readFileSync(new URL("../card.tsx", import.meta.url), "utf8");
-    const button = readFileSync(new URL("../button.tsx", import.meta.url), "utf8");
+    const button =
+      readFileSync(new URL("../button.tsx", import.meta.url), "utf8") +
+      readFileSync(new URL("../button-classes.ts", import.meta.url), "utf8");
     const input = readFileSync(new URL("../input.tsx", import.meta.url), "utf8");
     const dialog = readFileSync(new URL("../dialog.tsx", import.meta.url), "utf8");
     const badge = readFileSync(new URL("../badge.tsx", import.meta.url), "utf8");

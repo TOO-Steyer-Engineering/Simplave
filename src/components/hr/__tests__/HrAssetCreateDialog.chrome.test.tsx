@@ -63,8 +63,8 @@ describe("HrAssetCreateDialog chrome", () => {
 
     expect(assetNumber?.className).toMatch(/\bmin-h-8\b/);
     expect(assetNumber?.className).toMatch(/\bappearance-none\b/);
-    expect(assetNumber?.className).toMatch(/\brounded-lg\b/);
-    expect(assetNumber?.className).toContain("border-[color:var(--shell-border-strong)]");
+    expect(assetNumber?.className).toContain("rounded-[5px]");
+    expect(assetNumber?.className).toContain("border-[color:var(--input)]");
 
     expect(description?.tagName).toBe("TEXTAREA");
     expect(description?.className).toMatch(/field-sizing-fixed/);

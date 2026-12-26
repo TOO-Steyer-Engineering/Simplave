@@ -197,7 +197,7 @@ describe("filterSidebarForMobile", () => {
 });
 
 describe("resolveMobileTabActions", () => {
-  it("ordnet Module, Suche, Erstellen, Projekte, Atlas", () => {
+  it("ordnet Module, Suche, Erstellen, Favorit, Atlas", () => {
     expect(MOBILE_TAB_ACTIONS).toEqual(["modules", "search", "create", "favorite", "atlas"]);
     expect(
       resolveMobileTabActions({
@@ -205,7 +205,7 @@ describe("resolveMobileTabActions", () => {
         atlasEnabled: true,
         createEnabled: true,
       }),
-    ).toEqual(["modules", "search", "create", "projects", "atlas"]);
+    ).toEqual(["modules", "search", "create", "favorite", "atlas"]);
   });
 
   it("lässt Chat- und Atlas-Brücken die Fußleiste unberührt", () => {
@@ -215,7 +215,7 @@ describe("resolveMobileTabActions", () => {
         atlasEnabled: false,
         createEnabled: true,
       }),
-    ).toEqual(["modules", "search", "create", "projects", "atlas"]);
+    ).toEqual(["modules", "search", "create", "favorite", "atlas"]);
   });
 
   it("hält Neu auch ohne Bereichs-Aktionen in der Fußleiste", () => {
@@ -225,7 +225,7 @@ describe("resolveMobileTabActions", () => {
         atlasEnabled: true,
         createEnabled: false,
       }),
-    ).toEqual(["modules", "search", "create", "projects", "atlas"]);
+    ).toEqual(["modules", "search", "create", "favorite", "atlas"]);
   });
 });
 

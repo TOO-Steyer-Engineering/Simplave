@@ -60,6 +60,21 @@ describe("GET /api/search/global", () => {
       expect.anything(),
       "al",
       ["project", "offer"],
+      null,
     );
+  });
+
+  it("reicht eine gültige projectId als Projekt-Scope weiter", async () => {
+    vi.mocked(runGlobalSearch).mockResolvedValue({ ok: true, groups: [] });
+    const { GET } = await import("../route");
+    const res = await GET(
+      new NextRequest(
+        "https://app.test/api/search/global?q=al&projectId=AAAAAAAA-BBBB-4CCC-8DDD-EEEEEEEEEEEE",
+      ),
+    );
+    expect(res.status).toBe(200);
+    const lastCall = runGlobalSearch.mock.calls.at(-1) ?? [];
+    expect(lastCall[1]).toBe("al");
+    expect(lastCall[3]).toBe("aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee");
   });
 });

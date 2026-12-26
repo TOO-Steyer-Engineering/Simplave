@@ -429,7 +429,7 @@ describe("AccessClient", () => {
     renderAccess();
 
     expect(screen.getByRole("dialog", { name: "Rollen verwalten" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    fireEvent.click(screen.getByRole("button", { name: translateDe("common.close") }));
     expect(push).toHaveBeenCalledWith("/company/overview?tab=zugriff");
   });
 

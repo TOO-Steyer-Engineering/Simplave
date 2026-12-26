@@ -116,7 +116,7 @@ describe("Mobile-Optimierungen 2026-09-16", () => {
   });
 
   it("gibt Buttons, Hub-Kacheln und Container denselben 5px-Radius", () => {
-    const button = read("src/components/ui/button.tsx");
+    const button = read("src/components/ui/button.tsx") + read("src/components/ui/button-classes.ts");
     const css = read("src/app/globals.css");
     const create = read("src/components/shell/ShellCreateMenu.tsx");
     expect(button).toContain("rounded-[5px]");

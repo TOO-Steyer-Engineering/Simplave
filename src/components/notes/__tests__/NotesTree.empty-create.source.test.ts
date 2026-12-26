@@ -39,25 +39,31 @@ describe("NotesTree empty-area create", () => {
   });
 });
 
-describe("NotesClient list/detail create via context menu", () => {
-  it("entfernt den Neue-Notiz-Button und bietet Create per Rechtsklick in Liste und Detail", () => {
-    const src = readFileSync(
+describe("Notes explorer create via context menu", () => {
+  // Liste/Detail sind in NotesFolderExplorer aufgegangen; Anlegen bleibt Rechtsklick, kein Button.
+  it("entfernt den Neue-Notiz-Button und bietet Create per Rechtsklick auf Fläche und Zeilen", () => {
+    const client = readFileSync(
       join(process.cwd(), "src/app/(main)/dashboard/notes/NotesClient.tsx"),
       "utf8",
     );
-    expect(src).not.toMatch(
+    const explorer = readFileSync(
+      join(process.cwd(), "src/components/notes/NotesFolderExplorer.tsx"),
+      "utf8",
+    );
+    expect(client).not.toMatch(
       /onClick=\{\(\) =>\s*run\(async \(\) => \{\s*const result = await createNote\(\{ folderId: activeFolderId \}\)/,
     );
-    expect(src).toContain('paneCreateActions("list")');
-    expect(src).toContain('paneCreateActions("detail")');
-    expect(src).toContain("`new-note-${pane}`");
-    expect(src).toContain("`new-folder-personal-${pane}`");
-    expect(src).toContain("`new-folder-company-${pane}`");
-    expect(src).toContain("notes.tree.newNote");
-    expect(src).toContain("onCreateNote=");
-    // Vollhöhe: Leerfläche ohne Ordner/Notiz bleibt Rechtsklick-Ziel.
-    expect(src).toContain(
-      'render={<div className="flex h-full min-h-0 min-w-0 flex-1 flex-col" />}',
+    expect(client).toContain("<NotesFolderExplorer");
+    expect(client).toContain("onCreateNote=");
+    expect(client).toContain("onCreateFolder=");
+    expect(explorer).toContain('id: "new-note"');
+    expect(explorer).toContain('id: "new-folder-personal"');
+    expect(explorer).toContain('id: "new-folder-company"');
+    expect(explorer).toContain("notes.tree.newNote");
+    expect(explorer).toContain("onCreateNote(entry.id)");
+    // Leerfläche ohne Ordner/Notiz bleibt Rechtsklick-Ziel und füllt die Höhe.
+    expect(explorer).toMatch(
+      /<AppContextMenuSurface\s+actions=\{fieldActions\}\s+render=\{<div className="flex min-h-0 min-w-0 flex-1 flex-col" \/>\}/,
     );
   });
 });

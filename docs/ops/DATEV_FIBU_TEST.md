@@ -1,6 +1,6 @@
 # DATEV FiBu — Test auf der Test-Production
 
-Nach dem Deploy von `feat/finance-datev-buchungsstapel` (Migration `20260907140000_finance_datev_buchungsstapel.sql`). **Kein** `npm run dev`, kein localhost.
+Nach dem Deploy von `feat/finance-datev-buchungsstapel` (Migration `20260907140002_finance_datev_buchungsstapel.sql`). **Kein** `npm run dev`, kein localhost.
 
 App: https://simplave.example.com/
 

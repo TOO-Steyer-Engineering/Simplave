@@ -35,7 +35,7 @@ function assertNumberAndFill(placeholder: string) {
   const numberInput = document.querySelector(`input[placeholder="${placeholder}"]`);
   expect(numberInput?.closest("label")?.className).toMatch(/\blg:col-span-2\b/);
   expect(numberInput?.className).toMatch(/\bmin-h-8\b/);
-  expect(numberInput?.className).toContain("border-[color:var(--shell-border-strong)]");
+  expect(numberInput?.className).toContain("border-[color:var(--input)]");
 
   const notes = document.querySelector("textarea");
   expect(notes?.className).toMatch(/\bfield-sizing-fixed\b/);

@@ -11,7 +11,9 @@ const FILES = [
   "src/app/(main)/dashboard/finance/steering/page.tsx",
   "src/app/(main)/dashboard/finance/finance-core-accounts-payable/page.tsx",
   "src/app/(main)/dashboard/finance/ap-liabilities-steering/page.tsx",
-  "src/app/(main)/dashboard/finance/steering/FinanceSteeringStockView.tsx",
+  // FinanceSteeringStockView gibt es nicht mehr; die Steuerungs-Ansichten sind jetzt diese beiden.
+  "src/app/(main)/dashboard/finance/steering/FinanceSteeringDesktopCompanion.tsx",
+  "src/components/finance/CentralSteeringExecutiveDashboard.tsx",
   "src/app/(main)/dashboard/finance/open-items/page.tsx",
   "src/app/(main)/dashboard/finance/finance-plus-receivables-analytics/page.tsx",
   "src/components/finance/FinanceSnapshotBundleSection.tsx",

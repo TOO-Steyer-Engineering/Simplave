@@ -48,7 +48,7 @@ describe("EasyWorkflowEditorDialog chrome", () => {
     const name = document.getElementById("easy-workflow-name");
     const description = document.getElementById("easy-workflow-description");
     expect(name?.closest("label")?.className).toMatch(/lg:col-span-2/);
-    expect(name?.className).toContain("border-[color:var(--shell-border-strong)]");
+    expect(name?.className).toContain("border-[color:var(--input)]");
     expect(description?.tagName).toBe("TEXTAREA");
     expect(description?.className).toMatch(/field-sizing-fixed/);
     expect(description?.className).not.toMatch(/max-h-28/);

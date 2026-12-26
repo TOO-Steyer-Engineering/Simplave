@@ -123,7 +123,7 @@ describe("NotificationHistoryStack", () => {
         <NotificationHistoryStack {...baseProps} onOpenChange={onOpenChange} />
       </I18nProvider>,
     );
-    fireEvent.click(screen.getByRole("button", { name: /close/i }));
+    fireEvent.click(screen.getByRole("button", { name: de.common.close }));
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 

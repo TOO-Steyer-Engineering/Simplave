@@ -1,1 +1,4 @@
 marketing-site export-ignore
+
+# DATEV-Dateien sind CRLF-Pflicht; Git darf die Zeilenenden nicht umschreiben.
+*.extf -text

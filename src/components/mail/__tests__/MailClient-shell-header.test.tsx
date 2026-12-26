@@ -92,7 +92,7 @@ describe("MailClient shell header", () => {
     ).toBe("true");
   });
 
-  it("registers the mail page title in MainShellHeader", () => {
+  it("setzt keinen eigenen Seitentitel in den MainShellHeader (Sidebar benennt die Seite)", () => {
     render(
       <ShellHeaderInsetProvider>
         <HeaderSlot />
@@ -107,6 +107,7 @@ describe("MailClient shell header", () => {
       </ShellHeaderInsetProvider>,
     );
 
-    expect(screen.getByTestId("shell-header").textContent).toContain("mail.title");
+    // ShellPageTitle rendert seit dem Umbau keine Seitentitel mehr (kein Seiten-H1).
+    expect(screen.getByTestId("shell-header").textContent).not.toContain("mail.title");
   });
 });
