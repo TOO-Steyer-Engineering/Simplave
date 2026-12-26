@@ -1,0 +1,18 @@
+export type AreaCreateKey =
+  | "aufgaben"
+  | "lager"
+  | "crm"
+  | "partner"
+  | "vertrieb"
+  | "finanzen"
+  | "personal"
+  | "einsatz"
+  | "projekte"
+  | "wiki"
+  | "dateien"
+  | "mail"
+  | "kalender"
+  | "org"
+  | "company"
+  | "collections"
+  | "automations";

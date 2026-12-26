@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="Netzzelle">
+  <path d="M16.00 4.50 L6.04 10.25 L6.04 21.75 L16.00 27.50 L25.96 21.75 L25.96 10.25 Z" fill="none" stroke="currentColor" stroke-width="2.9"></path>
+  <circle cx="16.00" cy="4.50" r="3.6" fill="currentColor"></circle>
+  <circle cx="6.04" cy="21.75" r="3.6" fill="currentColor"></circle>
+  <circle cx="25.96" cy="21.75" r="3.6" fill="currentColor"></circle>
+</svg>

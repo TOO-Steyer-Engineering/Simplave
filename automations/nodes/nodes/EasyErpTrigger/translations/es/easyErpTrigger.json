@@ -1,0 +1,20 @@
+{
+  "header": {
+    "displayName": "⚡ Simplave Trigger",
+    "description": "Se inicia con eventos de Simplave (p. ej. factura vencida, pago recibido, nuevo cliente)"
+  },
+  "nodeView": {
+    "event.displayName": "Evento",
+    "event.options.invoiceOverdue.displayName": "Factura vencida",
+    "event.options.paymentReceived.displayName": "Pago recibido",
+    "event.options.customerCreated.displayName": "Nuevo cliente",
+    "event.options.milestoneDue.displayName": "Hito próximo",
+    "event.options.leaveSubmitted.displayName": "Solicitud de ausencia enviada",
+    "tenantId.displayName": "Organización",
+    "minDaysOverdue.displayName": "Días mín. de vencimiento",
+    "withinDays.displayName": "Plazo (días)",
+    "withinDays.description": "Hitos que vencen dentro de estos días (0 = solo hoy/vencidos)",
+    "leaveStatus.displayName": "Estado",
+    "leaveStatus.description": "Estado de la solicitud de ausencia a vigilar"
+  }
+}

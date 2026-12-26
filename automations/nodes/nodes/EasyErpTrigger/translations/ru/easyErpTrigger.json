@@ -1,0 +1,20 @@
+{
+  "header": {
+    "displayName": "⚡ Simplave Trigger",
+    "description": "Запускается по событиям Simplave (например, просроченный счёт, получен платёж, новый клиент)"
+  },
+  "nodeView": {
+    "event.displayName": "Событие",
+    "event.options.invoiceOverdue.displayName": "Просроченный счёт",
+    "event.options.paymentReceived.displayName": "Получен платёж",
+    "event.options.customerCreated.displayName": "Новый клиент",
+    "event.options.milestoneDue.displayName": "Веха наступает",
+    "event.options.leaveSubmitted.displayName": "Подана заявка на отпуск",
+    "tenantId.displayName": "Организация",
+    "minDaysOverdue.displayName": "Мин. дней просрочки",
+    "withinDays.displayName": "Срок (дни)",
+    "withinDays.description": "Вехи со сроком в пределах указанного числа дней (0 = только сегодня/просроченные)",
+    "leaveStatus.displayName": "Статус",
+    "leaveStatus.description": "Отслеживаемый статус заявки на отпуск"
+  }
+}

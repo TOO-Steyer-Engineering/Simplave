@@ -1,0 +1,12 @@
+{
+  "finance": {
+    "invoice": {
+      "issue": "Factuur uitstellen",
+      "items": "Posities",
+      "add_item": "Positie toevoegen",
+      "save": "Opslaan",
+      "delete": "Verwijderen",
+      "email_log": "E-maillogboek"
+    }
+  }
+}

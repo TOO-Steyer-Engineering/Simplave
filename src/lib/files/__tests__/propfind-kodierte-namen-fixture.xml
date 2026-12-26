@@ -1,0 +1,22 @@
+<!--
+  ACHTUNG: Diese Antwort ist KONSTRUIERT, nicht gemessen.
+
+  Die aufgezeichnete Antwort in
+  docs/superpowers/specs/2026-08-21-files-ocis-drive-propfind.xml ist
+  Messmaterial und wird nicht veraendert. Sie enthaelt jedoch nur Namen
+  ("Spike", "Unterordner", "notiz.txt"), in denen kein Zeichen kodiert werden
+  muss -- ein Rundlauf-Nachweis mit ihr allein bestuende auch bei doppelter
+  Kodierung oder bei einer Dekodierung. Diese Datei liefert deshalb zwei
+  Eintraege, deren Namen Leerzeichen, Rautezeichen, Prozentzeichen und Umlaut
+  tragen.
+
+  Aufbau, Namensraeume, Eigenschaften und die zwei d:propstat-Bloecke je Antwort
+  sind der Aufzeichnung nachgebildet; Space-Kennung und Zeitstempel sind von
+  dort uebernommen. Die d:href-Werte sind nach RFC 3986 kodiert, wie SabreDAV
+  sie bildet: `$` bleibt als Unterbegrenzer unkodiert (so gemessen), Leerzeichen,
+  `#`, `%` und Nicht-ASCII sind prozentkodiert. Die uebrigen Unterbegrenzer
+  (`! ' ( ) *`) kommen in den Namen bewusst nicht vor: sie stehen im href
+  unkodiert, waehrend die Spec sie in der gebauten Adresse kodiert verlangt --
+  ein Rundlauf ueber sie waere keine Aussage ueber den Parser.
+-->
+<d:multistatus xmlns:s="http://sabredav.org/ns" xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns"><d:response><d:href>/dav/spaces/a3e1d39f-6ed8-453f-a86c-f9882991b286$77d5988d-9d0d-4cc5-8154-e17462784c78/</d:href><d:propstat><d:prop><oc:fileid>a3e1d39f-6ed8-453f-a86c-f9882991b286$77d5988d-9d0d-4cc5-8154-e17462784c78!77d5988d-9d0d-4cc5-8154-e17462784c78</oc:fileid><oc:name>Spike</oc:name><d:displayname>Spike</d:displayname><oc:permissions>RDNVCKZP</oc:permissions><d:resourcetype><d:collection/></d:resourcetype><oc:size>7</oc:size><d:getlastmodified>Fri, 21 Aug 2026 05:29:56 GMT</d:getlastmodified></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat><d:propstat><d:prop><oc:audio></oc:audio><oc:location></oc:location><oc:image></oc:image><oc:photo></oc:photo></d:prop><d:status>HTTP/1.1 404 Not Found</d:status></d:propstat></d:response><d:response><d:href>/dav/spaces/a3e1d39f-6ed8-453f-a86c-f9882991b286$77d5988d-9d0d-4cc5-8154-e17462784c78/Gro%C3%9Fe%20Projekte%20%233/</d:href><d:propstat><d:prop><oc:fileid>a3e1d39f-6ed8-453f-a86c-f9882991b286$77d5988d-9d0d-4cc5-8154-e17462784c78!3fe8bb14-5750-496e-b4d8-15ea0cf1c9e3</oc:fileid><oc:name>Große Projekte #3</oc:name><d:displayname>Große Projekte #3</d:displayname><oc:permissions>RDNVCKZP</oc:permissions><d:resourcetype><d:collection/></d:resourcetype><oc:size>0</oc:size><d:getlastmodified>Fri, 21 Aug 2026 05:29:56 GMT</d:getlastmodified></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat><d:propstat><d:prop><oc:audio></oc:audio><oc:location></oc:location><oc:image></oc:image><oc:photo></oc:photo></d:prop><d:status>HTTP/1.1 404 Not Found</d:status></d:propstat></d:response><d:response><d:href>/dav/spaces/a3e1d39f-6ed8-453f-a86c-f9882991b286$77d5988d-9d0d-4cc5-8154-e17462784c78/%C3%9Cbersicht%20%231%2050%25.pdf</d:href><d:propstat><d:prop><oc:fileid>a3e1d39f-6ed8-453f-a86c-f9882991b286$77d5988d-9d0d-4cc5-8154-e17462784c78!6e3bf003-2740-4dd4-8b17-0361a4f6e50a</oc:fileid><oc:name>Übersicht #1 50%.pdf</oc:name><d:displayname>Übersicht #1 50%.pdf</d:displayname><oc:permissions>RDNVWZP</oc:permissions><d:resourcetype></d:resourcetype><d:getcontentlength>7</d:getcontentlength><d:getcontenttype>application/pdf</d:getcontenttype><d:getlastmodified>Fri, 21 Aug 2026 05:29:56 GMT</d:getlastmodified></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat><d:propstat><d:prop><oc:audio></oc:audio><oc:location></oc:location><oc:image></oc:image><oc:photo></oc:photo></d:prop><d:status>HTTP/1.1 404 Not Found</d:status></d:propstat></d:response></d:multistatus>

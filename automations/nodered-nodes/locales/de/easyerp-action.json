@@ -1,0 +1,50 @@
+{
+  "easyerp-action": {
+    "label": {
+      "name": "Name",
+      "operation": "Operation",
+      "tenant": "Mandant",
+      "invoiceStatus": "Status",
+      "customerId": "Kunde (ID)",
+      "invoiceId": "Rechnung (ID)",
+      "minDaysOverdue": "Min. Tage überfällig",
+      "amount": "Betrag",
+      "paidDate": "Zahldatum",
+      "reference": "Referenz",
+      "paymentStatus": "Status",
+      "search": "Suche",
+      "activeOnly": "Nur aktive",
+      "customerUpsertId": "Kunde (ID, leer = neu)",
+      "customerName": "Kundenname",
+      "email": "E-Mail",
+      "phone": "Telefon",
+      "withinDays": "Vorlauf (Tage)",
+      "projectId": "Projekt (ID)",
+      "projectStatus": "Projektstatus",
+      "note": "Notiz",
+      "leaveStatus": "Antragsstatus"
+    },
+    "placeholder": {
+      "tenant": "Tenant-ID"
+    },
+    "op": {
+      "invoiceList": "Rechnungen abrufen",
+      "invoiceGet": "Rechnung abrufen",
+      "invoiceGetOverdue": "Überfällige Rechnungen abrufen",
+      "invoiceMarkPaid": "Zahlung zu Rechnung erfassen",
+      "paymentList": "Zahlungen abrufen",
+      "customerList": "Kunden suchen",
+      "customerUpsert": "Kunde anlegen/aktualisieren",
+      "projectList": "Projekte abrufen",
+      "projectMilestonesDue": "Fällige Meilensteine abrufen",
+      "projectPostStatus": "Projektstatus setzen",
+      "hrEmployees": "Mitarbeiter abrufen",
+      "hrLeaveRequests": "Urlaubsanträge abrufen",
+      "dunningRun": "Mahnlauf ausführen",
+      "mailSend": "E-Mail senden",
+      "mailReply": "E-Mail beantworten",
+      "mailArchive": "E-Mail archivieren",
+      "mailLink": "E-Mail verknüpfen"
+    }
+  }
+}

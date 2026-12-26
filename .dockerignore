@@ -1,0 +1,6 @@
+# Kontext: Repo-Wurzel (falls je ein App-Image von hier gebaut wird).
+# Die Marketing-Website ist ein eigenes Projekt und gehört nicht ins ERP-Image.
+marketing-site
+**/node_modules
+**/.next
+.git

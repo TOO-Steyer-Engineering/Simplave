@@ -1,0 +1,42 @@
+{
+  "easyerp-trigger": {
+    "label": {
+      "name": "Name",
+      "event": "Ereignis",
+      "tenant": "Mandant",
+      "interval": "Intervall (Sek.)",
+      "minDaysOverdue": "Min. Tage überfällig",
+      "withinDays": "Vorlauf (Tage)",
+      "leaveStatus": "Antragsstatus"
+    },
+    "placeholder": {
+      "tenant": "Tenant-ID (leer = alle Mandanten)"
+    },
+    "event": {
+      "orderCreated": "Auftrag erstellt",
+      "invoicePaid": "Rechnung bezahlt",
+      "stockLow": "Lagerbestand unter Minimum",
+      "crmLeadCreated": "CRM-Lead erstellt",
+      "ticketClosed": "Ticket geschlossen",
+      "machineReady": "Maschine fertig (Produktionsmodul erforderlich)",
+      "productionStarted": "Produktion gestartet (Produktionsmodul erforderlich)",
+      "invoiceOverdue": "Rechnung überfällig",
+      "paymentReceived": "Zahlung eingegangen",
+      "customerCreated": "Neuer Kunde",
+      "milestoneDue": "Meilenstein fällig",
+      "leaveSubmitted": "Urlaubsantrag eingereicht",
+      "emailReceived": "E-Mail empfangen",
+      "emailSent": "E-Mail gesendet",
+      "emailReplyReceived": "Antwort auf E-Mail erhalten",
+      "emailLinked": "E-Mail verknüpft",
+      "emailUnlinked": "E-Mail-Verknüpfung gelöst",
+      "unknownSender": "Unbekannter Absender",
+      "attachmentReceived": "Anhang empfangen",
+      "mailboxSyncFailed": "Mailbox-Sync fehlgeschlagen",
+      "calendarCreated": "Termin erstellt",
+      "calendarUpdated": "Termin geändert",
+      "appointmentAccepted": "Termin zugesagt",
+      "appointmentDeclined": "Termin abgesagt"
+    }
+  }
+}

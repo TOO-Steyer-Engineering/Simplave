@@ -1,0 +1,12 @@
+{
+  "finance": {
+    "invoice": {
+      "issue": "Issue invoice",
+      "items": "Items",
+      "add_item": "Add item",
+      "save": "Save",
+      "delete": "Delete",
+      "email_log": "Email log"
+    }
+  }
+}

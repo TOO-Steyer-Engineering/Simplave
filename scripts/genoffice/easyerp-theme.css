@@ -1,0 +1,104 @@
+/*
+ * EasyERP-Anpassung der GenOffice-Editoren.
+ *
+ * Zwei Gründe, warum hier etwas ausgeblendet wird:
+ *
+ * 1. Marke — Apache-2.0 §6 lizenziert Marken nicht mit. „Genspark" und
+ *    „GenOffice" dürfen in der Kundenoberfläche nicht auftauchen.
+ * 2. KI — die Assistenz von GenOffice rechnet über Genspark-Credits ab. Ohne
+ *    Konto wären die Schaltflächen tot, also kommen sie weg statt ins Leere zu
+ *    führen.
+ *
+ * Die Klassennamen stammen aus dem gepinnten Release; scripts/genoffice/probe.mjs
+ * prüft nach einem Release-Wechsel, ob sie noch greifen.
+ */
+
+/* Ribbon-Gruppe mit den KI-Befehlen (docs, sheets, slides, markdown) */
+.ribbon-group:has(.ai-entry) {
+  display: none !important;
+}
+
+/* Seitenpanel der Assistenz samt Andockbereich */
+.ai-dock,
+aside.ai-panel,
+aside.copilot {
+  display: none !important;
+}
+
+/*
+ * Folien: eine schwebende Leiste über der Folie mit KI-Schnellbefehlen und dem
+ * Genspark-Namen (styles.css: .stage-ai-bar). Sie hängt nicht am Ribbon, fällt
+ * also nicht unter die Regel oben.
+ */
+.stage-ai-bar,
+.genspark-badge {
+  display: none !important;
+}
+
+/* Verhindert eine leere Spalte, wo das Panel angedockt war */
+.app-main > .ai-dock,
+.sheet-body > aside.copilot {
+  flex: 0 0 0 !important;
+  width: 0 !important;
+  min-width: 0 !important;
+}
+
+/*
+ * Tabellen: das KI-Panel ist hier keine Flexbox, sondern die erste Spalte eines
+ * Rasters (`grid-template-columns: var(--copilot-width, 360px) minmax(0, 1fr)`).
+ * Mit `display: none` fällt das Panel aus dem Raster — die Tabelle rutscht dann
+ * in dessen 360-px-Spalte und endet mitten im Fenster. Deshalb eine Spalte.
+ */
+.sheet-body {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+/*
+ * EasyERP läuft im Iframe, nicht als Electron-Fenster. Die Ribbon-Zeile ist
+ * bei GenOffice eine Fenster-Ziehfläche (`-webkit-app-region: drag`) und
+ * reserviert Platz für Ampeln/Caption-Buttons — beides verschluckt auf dem
+ * Telefon die Tabs. Horizontal scrollen, Insets weg, Taps durchlassen.
+ */
+.ribbon-tabs,
+.ribbon-tabs-mac,
+.ribbon-tabs-win {
+  -webkit-app-region: no-drag !important;
+  padding-left: 8px !important;
+  padding-right: 8px !important;
+  overflow-x: auto;
+  overflow-y: hidden;
+  flex-wrap: nowrap;
+  -webkit-overflow-scrolling: touch;
+}
+
+.ribbon-tabs > *,
+.ribbon-tab,
+.file-tab-wrap,
+.autosave-toggle,
+.qa-btn {
+  flex-shrink: 0;
+}
+
+@media (max-width: 767px) {
+  .autosave-text {
+    display: none;
+  }
+
+  .ribbon-tabs-spacer {
+    flex: 0 0 8px;
+  }
+
+  .workbook-status {
+    display: none;
+  }
+
+  /*
+   * Ribbon nicht stauchen: feste 52px haben die untere Button-Zeile
+   * abgeschnitten. Nur Tabs scrollbar, Dokument-Zoom kommt aus der Bridge.
+   */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="hidden"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}

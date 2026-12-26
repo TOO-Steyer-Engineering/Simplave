@@ -1,0 +1,31 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "easyerp-attach-3500",
+      "port": 3500,
+      "url": "http://127.0.0.1:3500",
+      "autoPort": false
+    },
+    {
+      "name": "easyerp-dev-all",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev:all"],
+      "port": 3500,
+      "autoPort": false
+    },
+    {
+      "name": "easyerp-crm",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev:server:watch"],
+      "port": 3500,
+      "autoPort": false
+    },
+    {
+      "name": "marketing-site",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "marketing-site", "run", "dev"],
+      "port": 4000
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "header": {
+    "displayName": "⚡ Simplave Trigger",
+    "description": "Start bij Simplave-gebeurtenissen (bijv. achterstallige factuur, betaling ontvangen, nieuwe klant)"
+  },
+  "nodeView": {
+    "event.displayName": "Gebeurtenis",
+    "event.options.invoiceOverdue.displayName": "Achterstallige factuur",
+    "event.options.paymentReceived.displayName": "Betaling ontvangen",
+    "event.options.customerCreated.displayName": "Nieuwe klant",
+    "event.options.milestoneDue.displayName": "Mijlpaal vervalt",
+    "event.options.leaveSubmitted.displayName": "Verlofaanvraag ingediend",
+    "tenantId.displayName": "Organisatie",
+    "minDaysOverdue.displayName": "Min. dagen achterstallig",
+    "withinDays.displayName": "Doorlooptijd (dagen)",
+    "withinDays.description": "Mijlpalen die binnen dit aantal dagen vervallen (0 = alleen vandaag/achterstallig)",
+    "leaveStatus.displayName": "Status",
+    "leaveStatus.description": "Status van verlofaanvraag om op te letten"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "easyerp-status": {
+    "label": {
+      "name": "Name",
+      "mode": "Modus"
+    },
+    "mode": {
+      "auto": "Automatisch (Fehler erkennen)",
+      "success": "Erfolg melden",
+      "error": "Fehler melden"
+    }
+  }
+}

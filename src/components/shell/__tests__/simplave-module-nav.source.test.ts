@@ -1,0 +1,40 @@
+import { existsSync, readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+
+describe("Simplave Desktop Header-only source", () => {
+  it("hat keinen Modulbaum und keine 248px-Leiste in der Shell", () => {
+    const navPath = new URL("../SimplaveModuleNav.tsx", import.meta.url);
+    const shell = readFileSync(new URL("../../../app/(main)/MainShell.tsx", import.meta.url), "utf8");
+    const launcher = readFileSync(new URL("../SimplaveModuleLauncher.tsx", import.meta.url), "utf8");
+    const topbar = readFileSync(new URL("../SimplaveDesktopTopbar.tsx", import.meta.url), "utf8");
+    expect(existsSync(navPath)).toBe(false);
+    expect(shell).not.toContain("SimplaveModuleNav");
+    expect(shell).not.toContain("showModuleSidebar");
+    expect(shell).not.toContain("data-simplave-module-nav");
+    expect(shell).toContain("data-shell-runtime-hosts");
+    expect(shell).toContain("hostOnly");
+    expect(shell).toMatch(/SimplaveDesktopTopbar[\s\S]*chatEnabled=\{chatEnabled\}/);
+    expect(launcher).toContain("useModuleMenu");
+    expect(launcher).toContain("data-simplave-launcher-area");
+    expect(launcher).toContain("data-simplave-launcher-search");
+    expect(launcher).toContain("data-simplave-launcher-account");
+    expect(shell).toMatch(/SimplaveModuleLauncher[\s\S]*sections=\{sections\}/);
+    expect(launcher).toContain("SidebarTenantHeader");
+    expect(launcher).toContain("SidebarUserFooter");
+    expect(launcher).toContain('placement="launcher"');
+    expect(launcher).toContain('menuSide="top"');
+    expect(shell).toMatch(/<SimplaveModuleLauncher[\s\S]*?userEmail=\{userEmail\}[\s\S]*?\/>/);
+    expect(shell).toMatch(/<SimplaveModuleLauncher[\s\S]*?tenants=\{tenants\}[\s\S]*?\/>/);
+    expect(launcher).toContain("text-center");
+    expect(launcher).not.toContain("self-start");
+    expect(launcher).not.toContain("max-w-[1000px]");
+    expect(launcher).toMatch(/backdrop-blur/);
+    expect(topbar).toContain('variant="header"');
+    expect(topbar).toContain("resolveSimplaveActiveModuleLabelKey");
+    expect(topbar).toContain("nav.simplave.projects");
+    expect(topbar).toContain("OPEN_GLOBAL_SEARCH_EVENT");
+    expect(topbar).toContain("OPEN_CHAT_EVENT");
+    expect(topbar).toContain("nav.simplave.chat");
+    expect(topbar).not.toContain('area === "projects"');
+  });
+});

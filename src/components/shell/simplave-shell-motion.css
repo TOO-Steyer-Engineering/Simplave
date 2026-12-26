@@ -1,0 +1,102 @@
+/* Heute-Spalte: Breite und Inhalt fahren gemeinsam auf und zu. */
+.simplave-day-column {
+  display: flex;
+  width: 0;
+  min-width: 0;
+  min-height: 0;
+  flex-shrink: 0;
+  /*
+   * Die Spalte liegt mit dem Inhalt im selben Scrollbereich (#main-content). Sie bleibt
+   * stehen: oben angeheftet, so hoch wie der sichtbare Bereich, eigener Scroll innen.
+   */
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  height: 100%;
+  max-height: 100%;
+  flex-direction: column;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    width 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 320ms ease;
+}
+
+.simplave-day-column[data-open="true"] {
+  width: var(--simplave-day-column, 392px);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.simplave-day-column-pane {
+  display: flex;
+  width: var(--simplave-day-column, 392px);
+  height: 100%;
+  min-height: 0;
+  flex: none;
+  flex-direction: column;
+  transform: translateX(-18px);
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.simplave-day-column[data-open="true"] .simplave-day-column-pane {
+  transform: translateX(0);
+}
+
+/* Modulmenü: Overlay blasst ein, die Kacheln gleiten leicht nach oben. */
+@keyframes simplave-launcher-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes simplave-launcher-overlay-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes simplave-launcher-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+[data-simplave-launcher][data-state="open"] {
+  animation: simplave-launcher-overlay-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+[data-simplave-launcher][data-state="closed"] {
+  animation: simplave-launcher-overlay-out 220ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  pointer-events: none;
+}
+
+[data-simplave-launcher][data-state="open"] [data-simplave-launcher-panel] {
+  animation: simplave-launcher-panel-in 440ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .simplave-day-column,
+  .simplave-day-column-pane,
+  [data-simplave-launcher],
+  [data-simplave-launcher] [data-simplave-launcher-panel] {
+    transition: none;
+    animation: none;
+  }
+
+  .simplave-day-column-pane {
+    transform: none;
+  }
+}

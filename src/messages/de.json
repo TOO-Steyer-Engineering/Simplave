@@ -1,0 +1,12 @@
+{
+  "finance": {
+    "invoice": {
+      "issue": "Rechnung ausstellen",
+      "items": "Positionen",
+      "add_item": "Position hinzufügen",
+      "save": "Speichern",
+      "delete": "Löschen",
+      "email_log": "E-Mail-Protokoll"
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "header": {
+    "displayName": "⚡ Simplave Trigger",
+    "description": "Startet bei Simplave-Ereignissen (z. B. überfällige Rechnung, Zahlung erhalten, neuer Kunde)"
+  },
+  "nodeView": {
+    "event.displayName": "Ereignis",
+    "event.options.invoiceOverdue.displayName": "Überfällige Rechnung",
+    "event.options.paymentReceived.displayName": "Zahlung erhalten",
+    "event.options.customerCreated.displayName": "Neuer Kunde",
+    "event.options.milestoneDue.displayName": "Meilenstein fällig",
+    "event.options.leaveSubmitted.displayName": "Urlaubsantrag eingereicht",
+    "tenantId.displayName": "Mandant",
+    "minDaysOverdue.displayName": "Min. Tage überfällig",
+    "withinDays.displayName": "Vorlaufzeit (Tage)",
+    "withinDays.description": "Meilensteine, die innerhalb dieser Tage fällig sind (0 = nur heute/überfällig)",
+    "leaveStatus.displayName": "Status",
+    "leaveStatus.description": "Zu überwachender Status des Urlaubsantrags"
+  }
+}

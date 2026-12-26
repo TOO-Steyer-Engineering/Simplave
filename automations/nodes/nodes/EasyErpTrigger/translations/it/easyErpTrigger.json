@@ -1,0 +1,20 @@
+{
+  "header": {
+    "displayName": "⚡ Simplave Trigger",
+    "description": "Si avvia su eventi Simplave (es. fattura scaduta, pagamento ricevuto, nuovo cliente)"
+  },
+  "nodeView": {
+    "event.displayName": "Evento",
+    "event.options.invoiceOverdue.displayName": "Fattura scaduta",
+    "event.options.paymentReceived.displayName": "Pagamento ricevuto",
+    "event.options.customerCreated.displayName": "Nuovo cliente",
+    "event.options.milestoneDue.displayName": "Milestone in scadenza",
+    "event.options.leaveSubmitted.displayName": "Richiesta di ferie inviata",
+    "tenantId.displayName": "Organizzazione",
+    "minDaysOverdue.displayName": "Giorni min. di scadenza",
+    "withinDays.displayName": "Anticipo (giorni)",
+    "withinDays.description": "Milestone in scadenza entro questi giorni (0 = solo oggi/scadute)",
+    "leaveStatus.displayName": "Stato",
+    "leaveStatus.description": "Stato della richiesta di ferie da monitorare"
+  }
+}

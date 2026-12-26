@@ -1,0 +1,38 @@
+<!--
+  Aufgezeichnete PROPFIND-Antwortkoerper aus dem oCIS-Spike vom 2026-08-21
+  (owncloud/ocis:8.2.0, linux/arm64, Wegwerf-Container). Gehoert zu
+  docs/superpowers/specs/2026-08-21-files-ocis-drive-design.md, Abschnitt
+  "Am laufenden Dienst geprueft", und ist die Vorlage fuer den Parser-Test
+  in Task 9.
+
+  Der Koerper ist wortgetreu uebernommen, jeweils eine Zeile, so wie oCIS
+  sie geliefert hat. Nichts ergaenzt, nichts umformatiert.
+
+  Die enthaltenen Kennungen (Space-Kennung, Nutzer-Kennung, Wirtsname, Port)
+  stammen aus der inzwischen abgebauten Wegwerf-Umgebung. Sie sind
+  Formatbelege, keine Geheimnisse, und bleiben deshalb stehen. Tokens,
+  Passwoerter oder Cookies enthaelt der Koerper nicht.
+
+  Achtung: die Datei traegt zwei Antwortkoerper hintereinander und ist
+  deshalb absichtlich kein einzelnes wohlgeformtes XML-Dokument. Ein Test
+  liest jeweils einen der beiden Bloecke.
+-->
+
+<!--
+  Variante 1 (gefuellter Ordner), HTTP 207:
+  PROPFIND https://localhost:9200/dav/spaces/a3e1d39f-6ed8-453f-a86c-f9882991b286$77d5988d-9d0d-4cc5-8154-e17462784c78/
+  Depth: 1
+  Bearer-Token des Nutzers 22222222-2222-4222-8222-222222222222.
+  Im Space lagen ein Ordner ("Unterordner", per MKCOL) und eine Datei
+  ("notiz.txt", 12 Byte, per PUT); die Antwort deckt damit alle drei
+  Faelle ab: Wurzel, Ordner, Datei.
+-->
+<d:multistatus xmlns:s="http://sabredav.org/ns" xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns"><d:response><d:href>/dav/spaces/a3e1d39f-6ed8-453f-a86c-f9882991b286$77d5988d-9d0d-4cc5-8154-e17462784c78/</d:href><d:propstat><d:prop><oc:id>a3e1d39f-6ed8-453f-a86c-f9882991b286$77d5988d-9d0d-4cc5-8154-e17462784c78!77d5988d-9d0d-4cc5-8154-e17462784c78</oc:id><oc:fileid>a3e1d39f-6ed8-453f-a86c-f9882991b286$77d5988d-9d0d-4cc5-8154-e17462784c78!77d5988d-9d0d-4cc5-8154-e17462784c78</oc:fileid><oc:spaceid>a3e1d39f-6ed8-453f-a86c-f9882991b286$77d5988d-9d0d-4cc5-8154-e17462784c78</oc:spaceid><oc:file-parent>a3e1d39f-6ed8-453f-a86c-f9882991b286$77d5988d-9d0d-4cc5-8154-e17462784c78</oc:file-parent><oc:name>Spike</oc:name><d:displayname>Spike</d:displayname><d:getetag>"fefd916b8fa4e8aa74ce6b6bcf610945"</d:getetag><oc:permissions>RDNVCKZP</oc:permissions><d:resourcetype><d:collection/></d:resourcetype><oc:size>12</oc:size><d:getlastmodified>Fri, 21 Aug 2026 05:29:56 GMT</d:getlastmodified><oc:tags></oc:tags><oc:favorite>0</oc:favorite></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat><d:propstat><d:prop><oc:audio></oc:audio><oc:location></oc:location><oc:image></oc:image><oc:photo></oc:photo></d:prop><d:status>HTTP/1.1 404 Not Found</d:status></d:propstat></d:response><d:response><d:href>/dav/spaces/a3e1d39f-6ed8-453f-a86c-f9882991b286$77d5988d-9d0d-4cc5-8154-e17462784c78/Unterordner/</d:href><d:propstat><d:prop><oc:id>a3e1d39f-6ed8-453f-a86c-f9882991b286$77d5988d-9d0d-4cc5-8154-e17462784c78!3fe8bb14-5750-496e-b4d8-15ea0cf1c9e3</oc:id><oc:fileid>a3e1d39f-6ed8-453f-a86c-f9882991b286$77d5988d-9d0d-4cc5-8154-e17462784c78!3fe8bb14-5750-496e-b4d8-15ea0cf1c9e3</oc:fileid><oc:spaceid>a3e1d39f-6ed8-453f-a86c-f9882991b286$77d5988d-9d0d-4cc5-8154-e17462784c78</oc:spaceid><oc:file-parent>a3e1d39f-6ed8-453f-a86c-f9882991b286$77d5988d-9d0d-4cc5-8154-e17462784c78!77d5988d-9d0d-4cc5-8154-e17462784c78</oc:file-parent><oc:name>Unterordner</oc:name><d:displayname>Unterordner</d:displayname><d:getetag>"3156781dc5248ed5319a7399590dee52"</d:getetag><oc:permissions>RDNVCKZP</oc:permissions><d:resourcetype><d:collection/></d:resourcetype><oc:size>0</oc:size><d:getlastmodified>Fri, 21 Aug 2026 05:29:56 GMT</d:getlastmodified><oc:tags></oc:tags><oc:favorite>0</oc:favorite></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat><d:propstat><d:prop><oc:audio></oc:audio><oc:location></oc:location><oc:image></oc:image><oc:photo></oc:photo></d:prop><d:status>HTTP/1.1 404 Not Found</d:status></d:propstat></d:response><d:response><d:href>/dav/spaces/a3e1d39f-6ed8-453f-a86c-f9882991b286$77d5988d-9d0d-4cc5-8154-e17462784c78/notiz.txt</d:href><d:propstat><d:prop><oc:id>a3e1d39f-6ed8-453f-a86c-f9882991b286$77d5988d-9d0d-4cc5-8154-e17462784c78!6e3bf003-2740-4dd4-8b17-0361a4f6e50a</oc:id><oc:fileid>a3e1d39f-6ed8-453f-a86c-f9882991b286$77d5988d-9d0d-4cc5-8154-e17462784c78!6e3bf003-2740-4dd4-8b17-0361a4f6e50a</oc:fileid><oc:spaceid>a3e1d39f-6ed8-453f-a86c-f9882991b286$77d5988d-9d0d-4cc5-8154-e17462784c78</oc:spaceid><oc:file-parent>a3e1d39f-6ed8-453f-a86c-f9882991b286$77d5988d-9d0d-4cc5-8154-e17462784c78!77d5988d-9d0d-4cc5-8154-e17462784c78</oc:file-parent><oc:name>notiz.txt</oc:name><d:displayname>notiz.txt</d:displayname><d:getetag>"f7494871a797a63adb814e8dc49efc01"</d:getetag><oc:permissions>RDNVWZP</oc:permissions><d:resourcetype></d:resourcetype><d:getcontentlength>12</d:getcontentlength><d:getcontenttype>text/plain</d:getcontenttype><d:getlastmodified>Fri, 21 Aug 2026 05:29:56 GMT</d:getlastmodified><oc:checksums><oc:checksum>SHA1:c294d32eb81adcfc97ee828ea7f66440454dd3b0 MD5:959fa97c7291f69104ab189b8b5e86ef ADLER32:1bce0417</oc:checksum></oc:checksums><oc:tags></oc:tags><oc:favorite>0</oc:favorite></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat><d:propstat><d:prop><oc:audio></oc:audio><oc:location></oc:location><oc:image></oc:image><oc:photo></oc:photo></d:prop><d:status>HTTP/1.1 404 Not Found</d:status></d:propstat></d:response></d:multistatus>
+
+<!--
+  Variante 2 (leerer Space, nur der Wurzeleintrag), HTTP 207: derselbe
+  Aufruf, aufgezeichnet vor dem Anlegen von Ordner und Datei.
+  PROPFIND https://localhost:9200/dav/spaces/a3e1d39f-6ed8-453f-a86c-f9882991b286$77d5988d-9d0d-4cc5-8154-e17462784c78/
+  Depth: 1
+-->
+<d:multistatus xmlns:s="http://sabredav.org/ns" xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns"><d:response><d:href>/dav/spaces/a3e1d39f-6ed8-453f-a86c-f9882991b286$77d5988d-9d0d-4cc5-8154-e17462784c78/</d:href><d:propstat><d:prop><oc:id>a3e1d39f-6ed8-453f-a86c-f9882991b286$77d5988d-9d0d-4cc5-8154-e17462784c78!77d5988d-9d0d-4cc5-8154-e17462784c78</oc:id><oc:fileid>a3e1d39f-6ed8-453f-a86c-f9882991b286$77d5988d-9d0d-4cc5-8154-e17462784c78!77d5988d-9d0d-4cc5-8154-e17462784c78</oc:fileid><oc:spaceid>a3e1d39f-6ed8-453f-a86c-f9882991b286$77d5988d-9d0d-4cc5-8154-e17462784c78</oc:spaceid><oc:file-parent>a3e1d39f-6ed8-453f-a86c-f9882991b286$77d5988d-9d0d-4cc5-8154-e17462784c78</oc:file-parent><oc:name>Spike</oc:name><d:displayname>Spike</d:displayname><d:getetag>"59318a33515b91f9ba585bc26748e862"</d:getetag><oc:permissions>RDNVCKZP</oc:permissions><d:resourcetype><d:collection/></d:resourcetype><oc:size>0</oc:size><d:getlastmodified>Fri, 21 Aug 2026 05:28:37 GMT</d:getlastmodified><oc:tags></oc:tags><oc:favorite>0</oc:favorite></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat><d:propstat><d:prop><oc:audio></oc:audio><oc:location></oc:location><oc:image></oc:image><oc:photo></oc:photo></d:prop><d:status>HTTP/1.1 404 Not Found</d:status></d:propstat></d:response></d:multistatus>

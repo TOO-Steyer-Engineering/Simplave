@@ -1,0 +1,349 @@
+/* Planungskalender — Shell-Design-Integration für react-big-schedule */
+
+.planning-scheduler-shell {
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+}
+
+html.dark .planning-scheduler-shell {
+  box-shadow: none;
+}
+
+.planning-scheduler {
+  --planning-grid-line: var(--shell-border-subtle);
+  --planning-header-bg: var(--shell-muted-bg);
+  --planning-weekend-bg: color-mix(in srgb, var(--shell-muted-bg) 72%, var(--shell-card-bg));
+  --planning-weekend-fg: var(--shell-text-muted);
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Wochen-Grid: horizontal im Scheduler-Container scrollen, nicht auf Seitenebene */
+.planning-scheduler .scheduler-content-table td,
+.planning-scheduler .scheduler-bg-table td,
+.planning-scheduler .scheduler-table td {
+  scroll-snap-align: start;
+}
+
+.planning-scheduler .rbs {
+  margin: 0 auto;
+  border-spacing: 0;
+  --selection-bg: color-mix(in srgb, var(--theme-brand-primary) 12%, transparent);
+  --selection-border: var(--theme-brand-primary);
+}
+
+/* Toolbar: Heute | Ansicht-Select | ← Datum → */
+.planning-scheduler .rbs thead > tr > td {
+  padding: 0.5rem 0.75rem 0.25rem;
+  background: var(--shell-card-bg);
+}
+
+.planning-scheduler .rbs thead .ant-row.ant-row-space-between {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start !important;
+  column-gap: 0.5rem !important;
+  row-gap: 0.5rem !important;
+  margin-bottom: 0 !important;
+}
+
+.planning-scheduler .rbs thead .ant-row.ant-row-space-between > .ant-col:nth-child(1) {
+  order: 1;
+  flex: 0 0 auto !important;
+  max-width: none !important;
+  padding-inline: 0 !important;
+}
+
+.planning-scheduler .rbs thead .ant-row.ant-row-space-between > .ant-col:nth-child(2) {
+  order: 2;
+  flex: 0 0 auto !important;
+  max-width: none !important;
+  display: flex;
+  justify-content: flex-start;
+  padding-inline: 0 !important;
+}
+
+.planning-scheduler .rbs thead .ant-row.ant-row-space-between > .ant-col:nth-child(3) {
+  display: none !important;
+}
+
+.planning-scheduler-toolbar-start {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.planning-scheduler [data-planning-view-select] {
+  height: 2rem;
+  min-width: 7.25rem;
+  border-radius: 0.5rem;
+  border-color: var(--shell-border-subtle);
+  background: var(--shell-card-bg);
+  color: var(--shell-text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.planning-scheduler .rbs .header1-text,
+.planning-scheduler .rbs .header2-text,
+.planning-scheduler .rbs .header2-text-label {
+  color: var(--shell-text-primary) !important;
+  font-weight: 600;
+}
+
+.planning-scheduler .rbs .header2-text-label {
+  font-size: 0.9375rem;
+  letter-spacing: -0.01em;
+}
+
+.planning-scheduler .rbs .icon-nav {
+  color: var(--shell-text-muted) !important;
+  font-size: 0.75rem !important;
+  padding: 0.35rem;
+  border-radius: 0.5rem;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.planning-scheduler .rbs .icon-nav:hover {
+  color: var(--theme-brand-primary) !important;
+  background: var(--theme-selected-bg);
+}
+
+.planning-scheduler-today-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 5;
+  height: 2rem;
+  padding: 0 0.875rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--shell-border-subtle);
+  background: var(--shell-card-bg);
+  color: var(--shell-text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.planning-scheduler-today-btn:hover {
+  border-color: var(--theme-brand-primary);
+  background: var(--theme-selected-bg);
+  color: var(--shell-text-primary);
+}
+
+/* View-Switcher */
+.planning-scheduler .ant-radio-button-wrapper {
+  background: var(--shell-card-bg) !important;
+  border-color: var(--shell-border-subtle) !important;
+  color: var(--shell-text-secondary) !important;
+  font-weight: 500;
+  height: 2rem;
+  line-height: calc(2rem - 2px);
+}
+
+.planning-scheduler .ant-radio-button-wrapper-checked {
+  background: var(--theme-selected-bg) !important;
+  border-color: color-mix(in srgb, var(--theme-brand-primary) 45%, var(--shell-border-subtle)) !important;
+  color: var(--shell-text-primary) !important;
+  box-shadow: none !important;
+  font-weight: 600;
+}
+
+.planning-scheduler .ant-radio-button-wrapper-checked::before {
+  background: color-mix(in srgb, var(--theme-brand-primary) 35%, var(--shell-border-subtle)) !important;
+}
+
+.planning-scheduler .ant-radio-button-wrapper:hover {
+  color: var(--shell-text-primary) !important;
+}
+
+/* Ressourcen-Spalte */
+.planning-scheduler .resource-view,
+.planning-scheduler .scheduler-view {
+  border-color: var(--planning-grid-line);
+  background: var(--shell-card-bg);
+}
+
+/* Library: Tageskopf (overflow-x:scroll) und Raster sind zwei Spuren, per JS gekoppelt.
+   In der Woche ist das Raster overflow-x:hidden — dann scrollt nur der Kopf davon.
+   overflow-x:auto auf alle .scheduler-view > div macht den Header-Wrapper zum dritten Scroller. */
+.planning-scheduler .scheduler-view {
+  overflow-x: hidden !important;
+}
+
+.planning-scheduler .scheduler-view > div:first-child {
+  overflow-x: hidden !important;
+}
+
+/* Library-Kopfspur bleibt per JS gekoppelt; die sichtbare Scrollbar sitzt nur am Raster. */
+.planning-scheduler .scheduler-view > div:first-child > div {
+  scrollbar-width: none;
+}
+
+.planning-scheduler .scheduler-view > div:first-child > div::-webkit-scrollbar {
+  display: none;
+}
+
+.planning-scheduler .scheduler-view > div:last-child {
+  overflow-x: auto !important;
+  scroll-snap-type: x proximity;
+}
+
+/* Eine Person: Zeile füllt die Höhe — Library-overflow-y:auto erzeugt sonst eine tote Scrollbar. */
+.planning-scheduler[data-planning-single-row] .rbs .scheduler-content,
+.planning-scheduler[data-planning-single-row] .rbs .resource-view > div:last-child {
+  overflow-y: hidden !important;
+}
+
+.planning-scheduler .rbs table.resource-table thead th,
+.planning-scheduler .rbs table.scheduler-table th,
+.planning-scheduler .rbs table.scheduler-bg-table th {
+  background: var(--planning-header-bg);
+  color: var(--shell-text-secondary);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.planning-scheduler .rbs table.resource-table tr,
+.planning-scheduler .rbs table.scheduler-bg-table tr,
+.planning-scheduler .rbs table.scheduler-table tr {
+  border-bottom-color: var(--planning-grid-line);
+}
+
+.planning-scheduler .rbs table.resource-table th,
+.planning-scheduler .rbs table.scheduler-table th,
+.planning-scheduler .rbs table.resource-table td,
+.planning-scheduler .rbs table.scheduler-bg-table td,
+.planning-scheduler .rbs table.scheduler-table td,
+.planning-scheduler .rbs table.scheduler-bg-table th {
+  border-right-color: var(--planning-grid-line);
+  border-bottom-color: var(--planning-grid-line);
+}
+
+.planning-scheduler .rbs table.resource-table tbody tr:nth-child(even) td {
+  background: color-mix(in srgb, var(--shell-muted-bg) 45%, var(--shell-card-bg));
+}
+
+.planning-scheduler-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--theme-brand-primary) 16%, var(--shell-muted-bg));
+  color: color-mix(in srgb, var(--theme-brand-primary) 70%, var(--shell-text-primary));
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+/* Header: doppelte Trennlinie vermeiden */
+.planning-scheduler .rbs table.resource-table thead th {
+  border-bottom: 0 !important;
+}
+
+/* Event-Balken */
+.planning-scheduler .timeline-event .event-item,
+.planning-scheduler-event {
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
+}
+
+.planning-scheduler .timeline-event .event-item span,
+.planning-scheduler-event-label {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0 0.5rem 0 0.625rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.planning-scheduler .round-all {
+  border-radius: 0.5rem;
+}
+
+.planning-scheduler .round-head {
+  border-radius: 0.5rem 0 0 0.5rem;
+}
+
+.planning-scheduler .round-tail {
+  border-radius: 0 0.5rem 0.5rem 0;
+}
+
+.planning-scheduler .round-none {
+  border-radius: 0;
+}
+
+/* Popover */
+.planning-scheduler .rbs-popover-calendar {
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+
+.planning-scheduler-legend {
+  background: color-mix(in srgb, var(--shell-muted-bg) 35%, var(--shell-card-bg));
+}
+
+html.dark .planning-scheduler {
+  --planning-weekend-bg: color-mix(in srgb, var(--shell-text-primary) 8%, var(--shell-muted-bg));
+  --planning-weekend-fg: var(--shell-text-secondary);
+}
+
+html.dark .planning-scheduler-today-btn,
+html.dark .planning-scheduler [data-planning-view-select] {
+  background: var(--shell-muted-bg);
+}
+
+html.dark .planning-scheduler .ant-radio-button-wrapper {
+  background: var(--shell-muted-bg) !important;
+  border-color: var(--shell-border-strong) !important;
+  color: var(--shell-text-secondary) !important;
+}
+
+html.dark .planning-scheduler .ant-radio-button-wrapper-checked {
+  background: color-mix(in srgb, var(--theme-brand-primary) 18%, var(--shell-muted-bg)) !important;
+  border-color: color-mix(in srgb, var(--theme-brand-primary) 40%, var(--shell-border-strong)) !important;
+  color: var(--shell-text-primary) !important;
+}
+
+html.dark .planning-scheduler .ant-radio-button-wrapper-checked::before {
+  background: color-mix(in srgb, var(--theme-brand-primary) 35%, var(--shell-border-strong)) !important;
+}
+
+html.dark .planning-scheduler-event {
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.22);
+}
+
+@media (max-width: 767px) {
+  .planning-scheduler .scheduler-content-table td,
+  .planning-scheduler .scheduler-bg-table td,
+  .planning-scheduler .scheduler-bg-table th,
+  .planning-scheduler .scheduler-table td,
+  .planning-scheduler .rbs table.scheduler-table td,
+  .planning-scheduler .rbs table.scheduler-bg-table td,
+  .planning-scheduler .rbs table.scheduler-bg-table th {
+    min-width: 4.5rem;
+  }
+
+  .planning-scheduler .rbs table.resource-table {
+    min-width: 11rem;
+  }
+
+  .planning-scheduler-today-btn,
+  .planning-scheduler [data-planning-view-select] {
+    min-height: 36px;
+    height: 36px;
+    line-height: 34px;
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+}

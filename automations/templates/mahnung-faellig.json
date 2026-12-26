@@ -1,0 +1,80 @@
+{
+  "id": "EasyErpMahnung01",
+  "name": "Simplave – Mahnlauf: überfällige Rechnungen",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 7 * * *"
+            }
+          ]
+        }
+      },
+      "id": "11111111-1111-4111-8111-111111111111",
+      "name": "Täglich 07:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT id, invoice_number, customer_id, due_date, total_gross_minor, days_overdue FROM automation.overdue_invoices ORDER BY days_overdue DESC;",
+        "options": {}
+      },
+      "id": "22222222-2222-4222-8222-222222222222",
+      "name": "Überfällige Rechnungen lesen",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -40,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "33333333-3333-4333-8333-333333333333",
+      "name": "Hier Aktion ergänzen",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        200,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Täglich 07:00": {
+      "main": [
+        [
+          {
+            "node": "Überfällige Rechnungen lesen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Überfällige Rechnungen lesen": {
+      "main": [
+        [
+          {
+            "node": "Hier Aktion ergänzen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

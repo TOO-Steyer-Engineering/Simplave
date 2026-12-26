@@ -1,0 +1,168 @@
+{
+  "meta": {
+    "title": "P42a Expense Receipt Productization",
+    "project": "Easy_ERP",
+    "module_scope": ["documents", "company", "templates", "registry", "finance"],
+    "goal": "Expense Receipt / Ausgabenbeleg als vollständig produktiven Dokumenttyp nach dem bestehenden Easy_ERP-Dokumentstandard ausrollen.",
+    "baseline_after_p41": {
+      "productive_document_types": 11,
+      "next_type": "expense_receipt"
+    },
+    "language_requirements": ["de", "en", "es", "it", "nl", "ru", "pl", "fr"],
+    "implementation_rules": [
+      "Strikt am bestehenden Extension-Standard für Dokumenttypen arbeiten.",
+      "Receipt (P41) als direktes Pattern-Vorbild nutzen.",
+      "Bestehende Shared Components und zentrale Registries erweitern statt Sonderlogik.",
+      "Migrationen mit 14-stelligem Datumspräfix.",
+      "i18n vollständig für alle neuen Labels, Statusanzeigen, Leermeldungen, Fehlertexte.",
+      "Keine halbfertigen Placeholder-Seiten.",
+      "Tests, Build und Abschlussdokumentation sind Pflicht."
+    ]
+  },
+  "phase": {
+    "id": "P42a",
+    "name": "Expense Receipt Productization",
+    "objective": "Expense Receipt von neuem Typ auf vollständig produktiven, UI-seitig sichtbaren, registrierten und regelbasiert nutzbaren Dokumenttyp heben."
+  },
+  "fachliche_definition": {
+    "zweck": "Interner Ausgabenbeleg für Betriebsausgaben, Spesen, Materialkosten. Dokumentiert eine getätigte Ausgabe mit Beleg.",
+    "abgrenzung": {
+      "vs_receipt": "Receipt = eingehende Zahlungsbestätigung (Kundenrichtung). Expense Receipt = ausgehende Ausgabenbestätigung (Lieferanten-/Spesenrichtung).",
+      "vs_invoice": "Invoice = Forderungsbeleg. Expense Receipt = reiner Ausgabennachweis ohne Rechnungscharakter."
+    },
+    "statusmodell": ["draft", "submitted", "approved", "void"],
+    "pflichtfelder": ["expense_number", "title", "amount_minor", "currency_code", "expense_date", "category", "submitted_by"],
+    "optionale_felder": ["vendor_name", "notes_internal", "receipt_attachment_id", "project_id"],
+    "kategorien": ["travel", "material", "office", "software", "other"],
+    "erlaubte_aktionen": ["erstellen", "einreichen", "genehmigen", "anzeigen", "stornieren"],
+    "unzulaessig": ["mahnen", "gutschreiben", "finalisieren"],
+    "signatur": "not_applicable",
+    "compliance": "standard",
+    "snapshot": "Standard-Regeln (approved → Snapshot)",
+    "attachments": "Ja – Beleganhang ist Kernbestandteil",
+    "bewusste_ausnahmen": [
+      "Kein automatischer Erstattungs-Workflow.",
+      "Kein Genehmigungs-Mehrschrittverfahren (einstufig)."
+    ]
+  },
+  "execution_order": [
+    {
+      "step": "P42a-01",
+      "title": "Plattform-Registrierung",
+      "actions": [
+        "DocumentChainType um 'expense_receipt' erweitern.",
+        "DOCUMENT_CONSUMER_MAP: expense_receipt: { draft: 'template_preview', final: 'expense_receipt_pdf' }.",
+        "EffectiveCompanyContextConsumer um 'expense_receipt_pdf' erweitern.",
+        "CONSUMER_REQUIRED_FIELDS für 'expense_receipt_pdf' ergänzen.",
+        "SIGNATURE_CONFIG: expense_receipt: { requirement: 'not_applicable', preferredMethod: 'none', fallbackMethod: 'none' }.",
+        "DocumentMetaSummary und DocumentStatusConsequences Props um 'expense_receipt' erweitern."
+      ]
+    },
+    {
+      "step": "P42a-02",
+      "title": "Datenmodell",
+      "actions": [
+        "Migration erstellen: finance.expense_receipts mit RLS, Tenant-Isolation, Indizes.",
+        "Felder: id, tenant_id, expense_number, title, status (draft/submitted/approved/void), amount_minor, currency_code, category (travel/material/office/software/other), expense_date, vendor_name, submitted_by, notes_internal, project_id, legal_entity_id, company_snapshot, created_by, created_at, updated_at."
+      ]
+    },
+    {
+      "step": "P42a-03",
+      "title": "Navigation und Routing",
+      "actions": [
+        "Route in routes.ts ergänzen: expenseReceipts.",
+        "Navigation in layout.tsx im Finance-Bereich ergänzen.",
+        "i18n nav.expenseReceipts in 8 Sprachen."
+      ]
+    },
+    {
+      "step": "P42a-04",
+      "title": "List-Seite",
+      "actions": [
+        "Analog Receipt List-Seite aufbauen.",
+        "Tabelle: Belegnr., Titel, Kategorie, Betrag, Status, Datum.",
+        "Filter: Suche, Status, Kategorie.",
+        "requireFinanceRead."
+      ]
+    },
+    {
+      "step": "P42a-05",
+      "title": "Detail-Seite",
+      "actions": [
+        "Analog Receipt Detail-Seite.",
+        "DocumentMetaSummary, DocumentStatusBadge, DocumentStatusConsequences, DocumentActionBar, DocumentAttachmentList integrieren.",
+        "Alle Felder anzeigen."
+      ]
+    },
+    {
+      "step": "P42a-06",
+      "title": "Create-Seite und Server Action",
+      "actions": [
+        "Formular mit Pflichtfeldern und Kategorieauswahl.",
+        "Server Action createExpenseReceipt mit requireFinanceWrite.",
+        "Validierung, Redirect zur Detail-Seite."
+      ]
+    },
+    {
+      "step": "P42a-07",
+      "title": "Registry-Integration",
+      "actions": [
+        "finance.expense_receipts in document-registry/page.tsx aufnehmen.",
+        "Filter und TypeLabel ergänzen.",
+        "documentRegistry.types.expenseReceipt i18n."
+      ]
+    },
+    {
+      "step": "P42a-08",
+      "title": "i18n (8 Sprachen)",
+      "actions": [
+        "nav.expenseReceipts, documentRegistry.types.expenseReceipt, financeExpenseReceipt namespace mit ~30 Keys in allen 8 Sprachen."
+      ]
+    },
+    {
+      "step": "P42a-09",
+      "title": "Tests",
+      "actions": [
+        "document-signature.test.ts: expense_receipt → not_applicable.",
+        "document-kpi.test.ts: expense_receipt KPI-Aggregation.",
+        "document-action-permissions.test.ts: expense_receipt → standard compliance."
+      ]
+    },
+    {
+      "step": "P42a-10",
+      "title": "Build und Verifikation",
+      "actions": [
+        "vitest run.",
+        "next build.",
+        "Neue Routen im Build verifizieren."
+      ]
+    },
+    {
+      "step": "P42a-11",
+      "title": "Abschlussdokumentation",
+      "actions": [
+        "EXPENSE_RECEIPT_PRODUCTIZATION_P42a.md erstellen.",
+        "Reifegrad-Matrix: 12 produktive Typen.",
+        "Restbacklog aktualisieren."
+      ]
+    }
+  ],
+  "acceptance_criteria": {
+    "functional": [
+      "Expense Receipt ist über Navigation erreichbar.",
+      "Expense Receipt besitzt List-, Detail- und Create-Seite.",
+      "Expense Receipt kann erstellt und angezeigt werden.",
+      "Expense Receipt ist in zentraler Registry sichtbar.",
+      "Expense Receipt nutzt zentrale Shared Components konsistent."
+    ],
+    "quality": [
+      "Keine Placeholder-Ansicht.",
+      "Alle 8 Sprachen ergänzt.",
+      "Bestehende Dokumenttypen unverändert.",
+      "Tests und Build grün."
+    ]
+  },
+  "expected_outcome": {
+    "productive_document_types": 12
+  }
+}

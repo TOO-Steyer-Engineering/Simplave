@@ -1,0 +1,360 @@
+/**
+ * Closure 01/13 — RLS-/Policy-Audit: typisierte Registry geprüfter Surfaces (Evidence-Pfade).
+ * Quelle: `finance_projects_closure_01_of_13_rls_policy_matrix.json` (RLS-03).
+ * Audit only — keine Laufzeitlogik.
+ */
+
+export type RlsMatrixStatus =
+  | "nachgewiesen"
+  | "teilweise nachgewiesen"
+  | "offen"
+  | "unklar"
+  | "nur serverseitig gegatet"
+  | "policy im repo vorhanden aber nicht sicher surface-zugeordnet";
+
+export type RlsMatrixRisk = "niedrig" | "mittel" | "hoch" | "kritisch";
+
+export type RlsMatrixSurfaceType =
+  | "page.tsx"
+  | "route.ts"
+  | "server_action"
+  | "lib_loader"
+  | "permission_helper"
+  | "migration_policy_sql";
+
+export type RlsPolicyMatrixRow = {
+  bucket: string;
+  surface_name: string;
+  route_or_path: string;
+  surface_type: RlsMatrixSurfaceType;
+  ui_visibility: string;
+  server_guard: string;
+  action_or_api_guard: string;
+  data_loader_or_action: string;
+  table_or_view: string;
+  policy_reference: string;
+  role_scope: string;
+  tenant_scope: string;
+  evidence: string;
+  status: RlsMatrixStatus;
+  risk: RlsMatrixRisk;
+  notes: string;
+};
+
+/** Kuratierte Matrix-Zeilen — vollständige Tabellenform in `FINANCE_PROJECTS_RLS_POLICY_MATRIX_TABLE.md`. */
+export const FINANCE_PROJECTS_RLS_POLICY_MATRIX_ROWS: readonly RlsPolicyMatrixRow[] = [
+  {
+    bucket: "Finance Steering A1-A12d",
+    surface_name: "Steering Single-View",
+    route_or_path: "/dashboard/finance/steering",
+    surface_type: "page.tsx",
+    ui_visibility: "FinanceSectionTree + Routes.finance.steering",
+    server_guard: "requireFinanceRead(supabase)",
+    action_or_api_guard: "— (Server Actions in finance/_actions für saved views, presets, watchlists, usage)",
+    data_loader_or_action: "buildFinanceSteeringSingleViewSnapshot, finance-steering-*, finance-steering-single-view-query",
+    table_or_view: "finance_steering_saved_views, finance_steering_org_presets, finance_steering_watchlists, finance_steering_usage_rollups, hr_core_notifications (read), u. a.",
+    policy_reference:
+      "20260410140000_finance_steering_saved_views.sql; 20260412100000_finance_steering_org_presets.sql; 20260415130000_finance_steering_a8_usage_governance.sql; 20260420120000_finance_steering_a9_watchlists.sql; 20260421120000_finance_steering_a10_notifications.sql (suppression)",
+    role_scope: "has_finance_role() / finance.read laut Policies in genannten Migrationen",
+    tenant_scope: "current_tenant_id() in Policies",
+    evidence:
+      "src/app/(main)/dashboard/finance/steering/page.tsx; database/migrations/202604*finance_steering*.sql",
+    status: "teilweise nachgewiesen",
+    risk: "mittel",
+    notes:
+      "Viele Steering-Tabellen mit expliziten CREATE POLICY nachgewiesen; nicht jede vom Loader genutzte Basistabelle in dieser Zeile einzeln verknüpft.",
+  },
+  {
+    bucket: "Finance Steering — steering-ops",
+    surface_name: "Steering Ops Diagnostics",
+    route_or_path: "/dashboard/settings/finance/steering-ops",
+    surface_type: "page.tsx",
+    ui_visibility: "Settings-Navigation",
+    server_guard: "hasPermission(finance.manage); createServiceRoleClient für Diagnostics",
+    action_or_api_guard: "—",
+    data_loader_or_action: "loadFinanceSteeringOpsDiagnostics, assessFinanceSteeringA12dReleaseReadiness",
+    table_or_view: "Outbox/Digest/Workflow-Counts via Service Role (s. Lib)",
+    policy_reference: "Service Role umgeht RLS — Absicherung über finance.manage + Server",
+    role_scope: "finance.manage",
+    tenant_scope: "tenantId aus profiles",
+    evidence: "src/app/(main)/dashboard/settings/finance/steering-ops/page.tsx",
+    status: "nachgewiesen",
+    risk: "hoch",
+    notes: "Hohes Risiko ist beabsichtigt dokumentiert: breiter DB-Zugriff nur mit Manage + Service Role.",
+  },
+  {
+    bucket: "Finance Steering — Delivery API",
+    surface_name: "Outbox Worker POST",
+    route_or_path: "/api/finance/steering/external-delivery/outbox",
+    surface_type: "route.ts",
+    ui_visibility: "Kein UI",
+    server_guard: "CRON_SECRET Bearer (pflicht in production)",
+    action_or_api_guard: "createServiceRoleClient()",
+    data_loader_or_action: "processFinanceSteeringExternalDeliveryOutbox",
+    table_or_view: "finance_steering_external_delivery_outbox",
+    policy_reference:
+      "20260422120000_finance_steering_a11a_external_delivery.sql: RLS enabled; Kommentar „No authenticated policies“",
+    role_scope: "Service Role / Cron",
+    tenant_scope: "Anwendungslogik",
+    evidence: "src/app/api/finance/steering/external-delivery/outbox/route.ts; genannte Migration",
+    status: "nachgewiesen",
+    risk: "kritisch",
+    notes: "Kritisch = Secret-Schutz erforderlich in Prod; RLS schützt nicht die Queue für authenticated — by design.",
+  },
+  {
+    bucket: "Finance Steering — Delivery API",
+    surface_name: "Digest Worker POST",
+    route_or_path: "/api/finance/steering/external-delivery/digest",
+    surface_type: "route.ts",
+    ui_visibility: "Kein UI",
+    server_guard: "CRON_SECRET Bearer (pflicht in production)",
+    action_or_api_guard: "createServiceRoleClient()",
+    data_loader_or_action: "Digest-Verarbeitung (A12a)",
+    table_or_view: "finance_steering_external_digest_ledger, finance_steering_external_digest_send_log",
+    policy_reference:
+      "20260422120000_finance_steering_a11a_external_delivery.sql (ledger RLS); 20260502100000_finance_steering_a12a_delivery_jobs.sql (send_log RLS)",
+    role_scope: "Service Role",
+    tenant_scope: "Anwendungslogik",
+    evidence: "src/app/api/finance/steering/external-delivery/digest/route.ts; Migrationen",
+    status: "nachgewiesen",
+    risk: "kritisch",
+    notes: "Wie Outbox.",
+  },
+  {
+    bucket: "Finance Steering — Workflow",
+    surface_name: "Workflow Items",
+    route_or_path: "(in Steering-Page eingebettet)",
+    surface_type: "lib_loader",
+    ui_visibility: "Attention Strip etc.",
+    server_guard: "requireFinanceRead auf Page",
+    action_or_api_guard: "—",
+    data_loader_or_action: "buildFinanceSteeringAttentionStripPayload, finance-steering-workflow",
+    table_or_view: "finance_steering_workflow_items, finance_steering_workflow_audit",
+    policy_reference: "20260422130000_finance_steering_a11b_workflow.sql — CREATE POLICY select/insert/update",
+    role_scope: "authenticated + has_finance_role in USING/WITH CHECK (Migration)",
+    tenant_scope: "current_tenant_id()",
+    evidence: "Migration 20260422130000_*; steering/page.tsx",
+    status: "nachgewiesen",
+    risk: "niedrig",
+    notes: "",
+  },
+  {
+    bucket: "Finance Overview / IA",
+    surface_name: "Finance Root KPI",
+    route_or_path: "/dashboard/finance",
+    surface_type: "page.tsx",
+    ui_visibility: "Sidebar / Tree",
+    server_guard: "requireFinanceRead(supabase) — page.tsx Zeile 68",
+    action_or_api_guard: "—",
+    data_loader_or_action: "getFinanceOverviewAggregates, open-items-service, finance-steering, ap-liabilities-steering-service, …",
+    table_or_view: "heterogen (mehrere Domänen)",
+    policy_reference: "pro Basistabelle eigene Migration — nicht in diesem Audit zeilenweise gemappt",
+    role_scope: "finance.read",
+    tenant_scope: "tenant",
+    evidence: "src/app/(main)/dashboard/finance/page.tsx",
+    status: "teilweise nachgewiesen",
+    risk: "mittel",
+    notes: "Server-Guard nachgewiesen; RLS je angezogener Basistabelle hier nicht vollständig aufgelistet.",
+  },
+  {
+    bucket: "Receivables / Open Items",
+    surface_name: "Open Items Worklist",
+    route_or_path: "/dashboard/finance/open-items",
+    surface_type: "page.tsx",
+    ui_visibility: "Vertrieb-Baum",
+    server_guard: "requireFinanceRead",
+    action_or_api_guard: "Server Actions receivables-saved-views",
+    data_loader_or_action: "open-items-service, listOpenItems, …",
+    table_or_view: "offene Posten / Receivables — Tabellen laut open-items-service",
+    policy_reference: "offen (keine Einzelpolicy-Zuordnung in diesem Audit aus Migration extrahiert)",
+    role_scope: "finance.read",
+    tenant_scope: "current_tenant_id() erwartet über Client",
+    evidence: "src/app/(main)/dashboard/finance/open-items/page.tsx (Zeile 4 requireFinanceRead)",
+    status: "nur serverseitig gegatet",
+    risk: "mittel",
+    notes: "RLS für zugrunde liegende AR-Tabellen nicht in dieser Matrix verlinkt — Follow-up Block.",
+  },
+  {
+    bucket: "Liabilities / AP / Vendor Payment Runs",
+    surface_name: "Accounts Payable Liste",
+    route_or_path: "/dashboard/finance/finance-core-accounts-payable",
+    surface_type: "page.tsx",
+    ui_visibility: "Vertrieb-Baum",
+    server_guard: "requireFinanceRead(supabase) — page.tsx Zeile 42",
+    action_or_api_guard: "—",
+    data_loader_or_action: "accounts-payable-service",
+    table_or_view: "AP-Tabellen laut Service",
+    policy_reference: "offen (keine Policy-Zeilen in dieser Matrix aus Migration extrahiert)",
+    role_scope: "finance.read",
+    tenant_scope: "tenant",
+    evidence: "src/app/(main)/dashboard/finance/finance-core-accounts-payable/page.tsx; accounts-payable-service",
+    status: "nur serverseitig gegatet",
+    risk: "mittel",
+    notes: "Guard nachgewiesen; Tabellen→CREATE POLICY Follow-up.",
+  },
+  {
+    bucket: "Payments / Geldbewegungen",
+    surface_name: "Payments Page",
+    route_or_path: "/dashboard/finance/payments",
+    surface_type: "page.tsx",
+    ui_visibility: "Vertrieb-Baum",
+    server_guard: "requireFinanceRead(supabase) — page.tsx Zeile 37",
+    action_or_api_guard: "export route.ts vorhanden",
+    data_loader_or_action: "Page-Queries (s. payments/page.tsx)",
+    table_or_view: "finance_payments + Joins (s. Page)",
+    policy_reference: "offen in dieser Matrix",
+    role_scope: "finance.read",
+    tenant_scope: "tenant",
+    evidence: "src/app/(main)/dashboard/finance/payments/page.tsx",
+    status: "nur serverseitig gegatet",
+    risk: "mittel",
+    notes: "RLS für payments-Tabellen nicht hier zitiert.",
+  },
+  {
+    bucket: "Expense / Documents",
+    surface_name: "Documents Inbox",
+    route_or_path: "/dashboard/finance/documents/inbox",
+    surface_type: "page.tsx",
+    ui_visibility: "Dokumente-Gruppe",
+    server_guard: "offen (nicht gelesen)",
+    action_or_api_guard: "—",
+    data_loader_or_action: "DocumentInboxClient + Server",
+    table_or_view: "unklar",
+    policy_reference: "offen",
+    role_scope: "unklar",
+    tenant_scope: "unklar",
+    evidence: "src/app/(main)/dashboard/finance/documents/inbox/ (Existenz)",
+    status: "offen",
+    risk: "mittel",
+    notes: "",
+  },
+  {
+    bucket: "Project Finance / Commercials",
+    surface_name: "Project Commercials",
+    route_or_path: "/dashboard/projects/[projectId]/commercials",
+    surface_type: "page.tsx",
+    ui_visibility: "Projekt-Workspace",
+    server_guard: "requireProjectsRead(supabase)",
+    action_or_api_guard: "—",
+    data_loader_or_action: "loadProjectFinanceReadModel, loadProjectHoursForecastCommercialsSnapshot",
+    table_or_view: "finance_invoices, finance_invoice_project_approvals, Forecast-Tabellen laut Read-Models",
+    policy_reference:
+      "20260410120000_fptrm1_project_finance_read_rls.sql — finance_invoices_select_project_scope; finance_invoice_project_approvals_select_project_membership; ergänzt 20260225192000_projects_finance_rls_tiers.sql / 20260225190000_finance_core.sql",
+    role_scope: "projects_core_can_read() + Projektmitgliedschaft (Migration)",
+    tenant_scope: "current_tenant_id()",
+    evidence:
+      "commercials/page.tsx; project-finance-read-model.ts; database/migrations/20260410120000_fptrm1_project_finance_read_rls.sql",
+    status: "nachgewiesen",
+    risk: "niedrig",
+    notes: "Kernnachweis FPTRM1 für SELECT auf Rechnungen/Freigaben mit Projektkontext.",
+  },
+  {
+    bucket: "Project Hours Forecast",
+    surface_name: "Hours Forecast Card",
+    route_or_path: "(Teil von commercials)",
+    surface_type: "page.tsx",
+    ui_visibility: "Commercials",
+    server_guard: "requireProjectsRead auf Parent-Page",
+    action_or_api_guard: "—",
+    data_loader_or_action: "loadProjectHoursForecastCommercialsSnapshot",
+    table_or_view: "laut project-hours-forecast-commercials-read-model",
+    policy_reference: "policy im repo vorhanden aber nicht sicher surface-zugeordnet",
+    role_scope: "projects.read",
+    tenant_scope: "tenant + projectId",
+    evidence: "ProjectHoursForecastCommercialsCard.tsx; project-hours-forecast-commercials-read-model.ts",
+    status: "teilweise nachgewiesen",
+    risk: "mittel",
+    notes: "Alle genutzten Tabellen müssen in Folgeaudit an Policies gebunden werden.",
+  },
+  {
+    bucket: "Ist / Forecast-vs-Ist",
+    surface_name: "Budget vs Actual Card",
+    route_or_path: "/dashboard/projects/[projectId]/commercials (eingebettet)",
+    surface_type: "page.tsx",
+    ui_visibility: "Commercials",
+    server_guard: "requireProjectsRead",
+    action_or_api_guard: "—",
+    data_loader_or_action: "ProjectBudgetVsActualCard Datenpfad",
+    table_or_view: "offen ohne Loader-Zeilen in diesem Audit",
+    policy_reference: "offen",
+    role_scope: "projects.read",
+    tenant_scope: "tenant",
+    evidence: "src/app/(main)/dashboard/projects/[projectId]/commercials/ProjectBudgetVsActualCard.tsx",
+    status: "offen",
+    risk: "mittel",
+    notes: "",
+  },
+  {
+    bucket: "Projects Reports / Dashboards",
+    surface_name: "Reports Hub",
+    route_or_path: "/dashboard/projects/reports",
+    surface_type: "page.tsx",
+    ui_visibility: "Projects",
+    server_guard: "requireProjectsRead",
+    action_or_api_guard: "—",
+    data_loader_or_action: "ReportsClient (Client-Komponente — Datenzugriff nicht in Page nachgewiesen)",
+    table_or_view: "unklar aus Page",
+    policy_reference: "offen",
+    role_scope: "projects.read",
+    tenant_scope: "tenant",
+    evidence: "src/app/(main)/dashboard/projects/reports/page.tsx",
+    status: "teilweise nachgewiesen",
+    risk: "mittel",
+    notes: "Nur Page-Guard nachgewiesen; Client-Datenpfad = Follow-up.",
+  },
+  {
+    bucket: "Projects Hub",
+    surface_name: "Projects Root",
+    route_or_path: "/dashboard/projects",
+    surface_type: "page.tsx",
+    ui_visibility: "Dashboard",
+    server_guard: "requireProjectsRead",
+    action_or_api_guard: "—",
+    data_loader_or_action: "loadProjectsHubDashboardKpis; supabase.from projects, project_recent_views, project_favorites",
+    table_or_view: "projects, project_recent_views, project_favorites, finance_invoice_project_approvals (KPI count)",
+    policy_reference: "offen für projects/project_favorites in dieser Matrix",
+    role_scope: "projects.read",
+    tenant_scope: "tenantId",
+    evidence: "src/app/(main)/dashboard/projects/page.tsx",
+    status: "teilweise nachgewiesen",
+    risk: "mittel",
+    notes: "KPI zählt finance_invoice_project_approvals — FPTRM1 deckt SELECT für Mitglieder; weitere Tabellen offen.",
+  },
+  {
+    bucket: "Exports API",
+    surface_name: "Invoice PDF Export",
+    route_or_path: "/dashboard/finance/invoices/[invoiceId]/export.pdf",
+    surface_type: "route.ts",
+    ui_visibility: "Deep-Link",
+    server_guard: "auth.getUser() 401",
+    action_or_api_guard: "—",
+    data_loader_or_action: "supabase.from(finance_invoices).select.single",
+    table_or_view: "finance_invoices, finance_customers",
+    policy_reference:
+      "finance_invoices_select / finance_invoices_select_project_scope / finance_invoices_write — siehe 20260225190000_finance_core.sql, 20260225192000_projects_finance_rls_tiers.sql, 20260410120000_fptrm1_project_finance_read_rls.sql",
+    role_scope: "RLS mit Session",
+    tenant_scope: "RLS",
+    evidence: "export.pdf/route.ts Zeilen 41–52; genannte Migrationen",
+    status: "teilweise nachgewiesen",
+    risk: "mittel",
+    notes: "Kein zusätzlicher finance.read-Guard in route.ts — Schutz über RLS + Login.",
+  },
+  {
+    bucket: "Cross-module",
+    surface_name: "projects_core_can_read",
+    route_or_path: "(DB function)",
+    surface_type: "migration_policy_sql",
+    ui_visibility: "—",
+    server_guard: "—",
+    action_or_api_guard: "—",
+    data_loader_or_action: "Policy USING",
+    table_or_view: "n/a",
+    policy_reference: "20260410120000_fptrm1_project_finance_read_rls.sql",
+    role_scope: "projects.read|write|manage oder Tenant-Rollen laut SQL",
+    tenant_scope: "—",
+    evidence: "Definition in Migration",
+    status: "nachgewiesen",
+    risk: "niedrig",
+    notes: "Zentrales Hilfskonstrukt für Projekt-Finance-Leserechte.",
+  },
+];

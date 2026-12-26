@@ -1,0 +1,62 @@
+{
+  "meta": {
+    "id": "finance_steering_a10b_notifications_escalation_hardening_productization",
+    "title": "Finance Steering A10b — Notifications & Escalation Hardening / Productization",
+    "version": "1.0.0",
+    "language": "de",
+    "mode": "specification_and_reference_closure",
+    "scope": "notifications_escalation_followon_block",
+    "project": "Easy_ERP",
+    "based_on": [
+      "FINANCE_STEERING_BASIC_SPEC.md",
+      "FINANCE_STEERING_A10_NOTIFICATIONS.md",
+      "FINANCE_STEERING_A9_ALERTS.md"
+    ]
+  },
+  "naming_closure": {
+    "issue": "Ein Folge-Hardening-/Productization-Block nach A10 (In-App-Notifications, Eskalation, Attention-Strip, Delivery/Suppression) wurde in externen Artefakten zeitweise fälschlich als A9b bezeichnet.",
+    "resolution": "Kanonische Blocknummer für diesen Folgeblock ist A10b. A9b bleibt ausschließlich dem Hardening/Productization von A9 (Alerts & Watchlists, Proactive Zone) vorbehalten.",
+    "distinction": {
+      "A9b": "Alerts, Watchlists, `finance.steeringA9.*`, `FinanceSteeringProactiveZone`, Regel-Contract in `finance-steering-alert-rules.ts`.",
+      "A10b": "Notifications, Eskalation, `finance.steeringA10.*`, `FinanceSteeringAttentionStrip`, Delivery/Suppression in `finance-steering-notification-*.ts` — ohne zweite Alert-Semantik."
+    }
+  },
+  "intent": {
+    "goal": "Nach der Referenzkorrektur: A10-In-App-Notifications und Eskalation produktionsreif härten (Validierung, UI-Tests, Microcopy, Guard Rails gegen Routing-/Cooldown-Regressionen), analog zur Rolle von A9b für A9 — ohne E-Mail/Push und ohne neue Alert-Wahrheit.",
+    "non_goals": [
+      "Keine Umbenennung oder Verschiebung echter A9b-Inhalte (Alerts/Watchlists)",
+      "Keine Änderung der A10-Fachlogik nur durch dieses Rename-Artefakt",
+      "Keine neue Währungs-, Query- oder KPI-Semantik"
+    ]
+  },
+  "hard_constraints": [
+    "Regional- und Currency-Logik unverändert; Notification-Texte weiterhin nur Server-i18n wie A9, keine stillen FX-Summen",
+    "A10 baut ausschließlich auf A9-Signalen auf; A10b-Härtung darf keine parallele Alert-Engine einführen",
+    "Strikt typisieren, keine any-Casts in neuem Code dieses Blocks"
+  ],
+  "deliverables": {
+    "A10b-RC-rename_closure": {
+      "status": "repo_complete",
+      "description": "Kanonische JSON-Datei, Doku-Klarstellung A9b vs. A10b, BASIC_SPEC- und A10-Doc-Verweise, Folgehinweis A11a/A11b."
+    },
+    "A10b-future_hardening": {
+      "status": "planned",
+      "examples": [
+        "Vollständiger Test-/Lint-/Build-Lauf für A10-Notification-Pfade",
+        "UI-nahe Tests für Attention-Strip (Dismiss, Trust-Zeile, Links)",
+        "Contract- oder Guard-Tests für payload/ruleId/context_key und Empfängerregeln",
+        "Microcopy-Review `finance.steeringA10.*` (keine irreführende Sicherheitssemantik)"
+      ]
+    }
+  },
+  "follow_on_blocks": {
+    "A11a": "Plant auf A10/A10b auf; keine Nummerierung über veralteten A9b-Notifications-Bezug.",
+    "A11b": "Plant auf A10/A10b auf; keine Nummerierung über veralteten A9b-Notifications-Bezug."
+  },
+  "validation_commands": [
+    "npx tsc --noEmit",
+    "npm run lint",
+    "npm test -- --run src/lib/finance/__tests__/ src/components/finance/__tests__/ src/components/finance/FinanceSteeringTrendPanel.test.tsx",
+    "npm run build"
+  ]
+}

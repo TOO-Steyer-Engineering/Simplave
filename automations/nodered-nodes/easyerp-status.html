@@ -1,0 +1,37 @@
+<script type="text/javascript">
+  RED.nodes.registerType("easyerp-status", {
+    category: "Simplave",
+    color: "#7dd3fc",
+    icon: "font-awesome/fa-check",
+    defaults: {
+      name: { value: "" },
+      mode: { value: "auto" },
+    },
+    inputs: 1,
+    outputs: 1,
+    paletteLabel: "Simplave Status",
+    label: function () {
+      return this.name || "Simplave Status (" + (this.mode || "auto") + ")";
+    },
+  });
+</script>
+
+<script type="text/html" data-template-name="easyerp-status">
+  <div class="form-row">
+    <label for="node-input-name"><i class="fa fa-tag"></i> <span data-i18n="easyerp-status.label.name"></span></label>
+    <input type="text" id="node-input-name" />
+  </div>
+  <div class="form-row">
+    <label for="node-input-mode"><i class="fa fa-check"></i> <span data-i18n="easyerp-status.label.mode"></span></label>
+    <select id="node-input-mode">
+      <option value="auto" data-i18n="easyerp-status.mode.auto"></option>
+      <option value="success" data-i18n="easyerp-status.mode.success"></option>
+      <option value="error" data-i18n="easyerp-status.mode.error"></option>
+    </select>
+  </div>
+</script>
+
+<script type="text/html" data-help-name="easyerp-status">
+  <p>Completes the run started by the Simplave Trigger (run log under Settings → Automations → Runs).</p>
+  <p>Wired after a Catch node, mode <b>auto</b> automatically reports the run as failed.</p>
+</script>

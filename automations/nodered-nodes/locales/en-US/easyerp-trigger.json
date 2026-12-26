@@ -1,0 +1,42 @@
+{
+  "easyerp-trigger": {
+    "label": {
+      "name": "Name",
+      "event": "Event",
+      "tenant": "Tenant",
+      "interval": "Interval (sec)",
+      "minDaysOverdue": "Min. days overdue",
+      "withinDays": "Lead time (days)",
+      "leaveStatus": "Request status"
+    },
+    "placeholder": {
+      "tenant": "Tenant ID (empty = all tenants)"
+    },
+    "event": {
+      "orderCreated": "Order created",
+      "invoicePaid": "Invoice paid",
+      "stockLow": "Stock below minimum",
+      "crmLeadCreated": "CRM lead created",
+      "ticketClosed": "Ticket closed",
+      "machineReady": "Machine ready (requires production module)",
+      "productionStarted": "Production started (requires production module)",
+      "invoiceOverdue": "Invoice overdue",
+      "paymentReceived": "Payment received",
+      "customerCreated": "New customer",
+      "milestoneDue": "Milestone due",
+      "leaveSubmitted": "Leave request submitted",
+      "emailReceived": "Email received",
+      "emailSent": "Email sent",
+      "emailReplyReceived": "Reply to email received",
+      "emailLinked": "Email linked",
+      "emailUnlinked": "Email unlinked",
+      "unknownSender": "Unknown sender",
+      "attachmentReceived": "Attachment received",
+      "mailboxSyncFailed": "Mailbox sync failed",
+      "calendarCreated": "Calendar event created",
+      "calendarUpdated": "Calendar event updated",
+      "appointmentAccepted": "Appointment accepted",
+      "appointmentDeclined": "Appointment declined"
+    }
+  }
+}

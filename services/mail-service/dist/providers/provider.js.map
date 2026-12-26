@@ -1,0 +1,1 @@
+{"version":3,"file":"provider.js","sourceRoot":"","sources":["../../src/providers/provider.ts"],"names":[],"mappings":"AAmGA,MAAM,OAAO,aAAc,SAAQ,KAAK;IAGpB;IAQA;IAVlB,YACE,OAAe,EACC,IAOH,EACG,SAAkB;QAElC,KAAK,CAAC,OAAO,CAAC,CAAC;QAVC,SAAI,GAAJ,IAAI,CAOP;QACG,cAAS,GAAT,SAAS,CAAS;IAGpC,CAAC;CACF"}

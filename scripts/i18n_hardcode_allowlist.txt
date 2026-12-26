@@ -1,0 +1,53 @@
+# One regex per line.
+# Matched against: "{path}:{line}:{col} {message}"
+
+# Example: ignore generated files
+re:^src/.*\.generated\.(ts|tsx|js|jsx):
+
+# Example: ignore test fixtures
+re:^src/.*(__tests__|fixtures)/
+
+# HC-BATCH-08 Planning false positives (code patterns, not UI strings)
+# Format: path:line:col message (col may be empty)
+re:EntryDialog\.tsx:.*\s+Promise$
+re:DatePickerMini\.tsx:.*\s+12 \|\| d$
+re:CalendarAutoScrollClient\.tsx:.*\s+= fromISO && todayISO$
+re:CalendarBodyClient\.tsx:.*\s+= lo && x$
+re:CalendarFixedColumnsClient\.tsx:.*\s+&nbsp;$
+re:^src/app/.*:\d+\s+30 && e\.days_remaining$
+re:^src/app/.*:\d+\s+= today && (d|q)\.expires_at$
+re:^src/app/.*:\d+\s+= fromISO && todayISO$
+re:^src/app/.*:\d+\s+12 \|\| d$
+re:^src/app/.*:\d+\s+&nbsp;$
+re:^src/app/.*:\d+\s+Promise$
+re:^src/app/.*:\d+\s+empWarnings\.map\(\(w\) => w\.msg\)\.join\($
+re:^src/app/\(main\)/dashboard/ExpiringQualificationsBanner\.tsx:\d+\s+30 && e\.days_remaining$
+re:^src/app/\(main\)/dashboard/self-service/page\.tsx:\d+\s+= today && (d|q)\.expires_at$
+re:^src/app/\(main\)/dashboard/self-service/qualifications/page\.tsx:\d+\s+= 0 && days$
+re:^src/app/\(main\)/dashboard/ExpiringQualificationsBanner\.tsx:\d+(?::\d+)?\s+30 && e\.days_remaining$
+re:^src/app/\(main\)/dashboard/self-service/page\.tsx:\d+(?::\d+)?\s+= today && (d|q)\.expires_at$
+re:^src/app/\(main\)/dashboard/self-service/qualifications/page\.tsx:\d+(?::\d+)?\s+= 0 && days$
+re:^src/app/\(main\)/dashboard/ExpiringQualificationsBanner\.tsx:\d+\s+\[HC-JSX-TEXT\]\s+>30 && e\.days_remaining<$
+re:^src/app/\(main\)/dashboard/self-service/page\.tsx:\d+\s+\[HC-JSX-TEXT\]\s+>= today && (d|q)\.expires_at<$
+re:^src/app/\(main\)/dashboard/self-service/qualifications/page\.tsx:\d+\s+\[HC-JSX-TEXT\]\s+>= 0 && days<$
+re:^30 && e\.days_remaining$
+re:^= today && (d|q)\.expires_at$
+re:^= 0 && days$
+re:^src/app/\(main\)/dashboard/manager/page\.tsx:\d+\s+i\.due_date && i\.due_date$
+# HC-BATCH-12: Currency codes (ISO 4217) are data values, not UI text
+re:^src/app/\(main\)/dashboard/hr/hr-plus-recruiting/.*:\d+\s+(EUR|USD|CHF|GBP)$
+# HC-BATCH-14: CSV field names and status codes (technical data values)
+re:^src/app/\(main\)/dashboard/hr/hr-plus-qualifications/import/page\.tsx:\d+\s+employee_number$
+re:^src/app/\(main\)/dashboard/hr/hr-plus-qualifications/import/page\.tsx:\d+\s+qualification_name$
+re:^src/app/\(main\)/dashboard/hr/hr-plus-qualifications/import/page\.tsx:\d+\s+status$
+re:^src/app/\(main\)/dashboard/hr/hr-plus-qualifications/import/page\.tsx:\d+\s+acquired_at$
+re:^src/app/\(main\)/dashboard/hr/hr-plus-qualifications/import/page\.tsx:\d+\s+expires_at$
+re:^src/app/\(main\)/dashboard/hr/hr-plus-qualifications/import/page\.tsx:\d+\s+certificate_number$
+re:^src/app/\(main\)/dashboard/hr/hr-plus-qualifications/import/.*:\d+\s+VALID$
+re:^src/app/\(main\)/dashboard/hr/hr-plus-qualifications/import/.*:\d+\s+EXPIRING$
+re:^src/app/\(main\)/dashboard/hr/hr-plus-qualifications/import/.*:\d+\s+EXPIRED$
+re:^src/app/\(main\)/dashboard/hr/hr-plus-qualifications/import/.*:\d+\s+PENDING$
+# HC-BATCH-15: Currency symbol (data value)
+re:^src/app/\(main\)/dashboard/hr/hr-plus-clothing-inventory/page\.tsx:\d+(?::\d+)?\s+(EUR|€)$
+# HC-BATCH-17: Timetracking validation thresholds (code constants, not UI)
+re:^src/app/\(main\)/dashboard/hr/hr-plus-timetracking/TimeTrackingClient\.tsx:\d+(?::\d+)?\s+\d+ && entry\.break_minutes$

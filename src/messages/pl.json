@@ -1,0 +1,12 @@
+{
+  "finance": {
+    "invoice": {
+      "issue": "Wystaw fakturę",
+      "items": "Pozycje",
+      "add_item": "Dodaj pozycję",
+      "save": "Zapisz",
+      "delete": "Usuń",
+      "email_log": "Dziennik e-mail"
+    }
+  }
+}

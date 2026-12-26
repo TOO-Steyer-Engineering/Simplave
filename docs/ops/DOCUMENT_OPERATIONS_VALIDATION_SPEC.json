@@ -1,0 +1,31 @@
+{
+  "$schema": "Validation capture structure for Document Operations real-user validation",
+  "description": "Structure for observed issues, user role, workflow, severity, recommendation, and decision",
+  "finding": {
+    "id": "string",
+    "observedAt": "string (ISO date)",
+    "userRole": "operator | admin | manager | executive | compliance_reviewer | other",
+    "workflow": "string (e.g. queue_triage, approval_review, bulk_assign)",
+    "severity": "high | medium | low",
+    "description": "string",
+    "recommendation": "keep | polish | simplify | optional_only | later | retire_from_default_view",
+    "decision": "string (decision log entry)",
+    "actionCategory": "keep | simplify | defer | hide_behind_advanced"
+  },
+  "synthesisModel": {
+    "keep": "Genuinely valuable; no change",
+    "polish": "Valuable but needs refinement",
+    "simplify": "Too complex; reduce scope or steps",
+    "optional_only": "Move to optional/admin-only",
+    "later": "Defer to future backlog",
+    "retire_from_default_view": "Hide from default view; keep for advanced"
+  },
+  "evaluationDimensions": [
+    "frequency",
+    "clarity",
+    "training_burden",
+    "perceived_value",
+    "decision_speed",
+    "feature_discoverability"
+  ]
+}

@@ -1,0 +1,3093 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  /* Basis für rem (Tailwind spacing/text); Single Writer: Main-Layout + DocumentThemeSync auf html. */
+  --gui-scale: 1;
+
+  /**
+   * Marken-Rohwerte: nur `--theme-brand-*` werden auf `document.documentElement` gesetzt (SSR + Client).
+   * Fallbacks hier: App-Default / Seiten ohne Mandanten-Sync.
+   */
+  --theme-brand-primary: #5980a6;
+  --theme-brand-secondary: var(--theme-brand-primary);
+  --theme-brand-accent: var(--theme-brand-primary);
+  /** Light-Shell-Fläche: Industry `--color-bg`. */
+  --theme-shell-surface: #f2f2f3;
+
+  /**
+   * Legacy-Brücke: bestehende `var(--company-*)`-Nutzer bleiben gültig, leiten aber nur aus Marken-Tokens ab
+   * (keine zweite Farbquelle).
+   */
+  --company-primary: var(--theme-brand-primary);
+  --company-secondary: var(--theme-brand-secondary);
+  --company-accent: var(--theme-brand-accent);
+  --company-primary-bg: color-mix(in srgb, var(--theme-brand-primary) 14%, transparent);
+
+  /**
+   * App-Shell (Light): Außenrahmen folgt der Theme-Fläche.
+   * Die Inhaltsfläche (Main) ist weiß, damit der Seitengrund nicht grau bleibt.
+   */
+  --shell-app-bg: var(--theme-shell-surface);
+  --shell-main-bg: #ffffff;
+  --shell-header-bg: var(--shell-main-bg);
+  --shell-sidebar-bg: var(--shell-main-bg);
+  --shell-card-bg: #ffffff;
+  --shell-muted-bg: #e9e9ea;
+  --shell-border-subtle: color-mix(in srgb, #1d1f20 16%, transparent);
+  --shell-border-strong: color-mix(in srgb, #1d1f20 32%, transparent);
+  --shell-border-control: color-mix(in srgb, #1d1f20 55%, transparent);
+  --shell-text-primary: #1d1f20;
+  --shell-text-secondary: #424244;
+  --shell-text-muted: #5d5d60;
+  --shell-nav-hover-bg: color-mix(in srgb, #1d1f20 7%, transparent);
+
+  /* Dezente native Scrollbars (Light/Dark über Shell-Tokens) */
+  --shell-scrollbar-size: 6px;
+  --shell-scrollbar-thumb: color-mix(in srgb, var(--shell-text-muted) 22%, transparent);
+  --shell-scrollbar-thumb-hover: color-mix(in srgb, var(--shell-text-muted) 36%, transparent);
+
+  /* Semantische Theme-Tokens (Persistenz → EffectiveTheme → DOM `--theme-brand-*` → hier) */
+  --theme-interactive: var(--theme-brand-primary);
+  --theme-interactive-hover: color-mix(in srgb, var(--theme-brand-primary) 85%, black);
+  --theme-interactive-fg: #ffffff;
+  --theme-link: color-mix(in srgb, var(--theme-brand-primary) 68%, black);
+  --theme-link-hover: color-mix(in srgb, var(--theme-brand-primary) 48%, black);
+  /** Inline-Links auf Shell-Karten (Dashboard-Widgets, Finance-CTAs) */
+  --theme-inline-link: var(--theme-link);
+  --theme-inline-link-hover: var(--theme-link-hover);
+  --theme-nav-active-text: var(--shell-text-primary);
+  --theme-soft-accent-bg: color-mix(in srgb, var(--theme-brand-accent) 16%, transparent);
+  --theme-card-accent-border: color-mix(in srgb, var(--theme-brand-primary) 28%, var(--shell-border-subtle));
+  /* Abgedunkelt, damit Weiß darauf ≥ 4.5:1 erreicht (Default-Marke: 5.1:1). */
+  --theme-button-primary-bg: color-mix(in srgb, var(--theme-brand-primary) 88%, black);
+  --theme-button-primary-text: var(--theme-interactive-fg);
+  --theme-focus-ring: var(--theme-brand-primary);
+  --theme-selected-bg: var(--theme-tint);
+  --theme-badge-soft-bg: color-mix(in srgb, var(--theme-brand-accent) 20%, transparent);
+  --theme-badge-soft-text: color-mix(in srgb, var(--theme-brand-accent) 55%, var(--shell-text-primary));
+
+  /**
+   * Marken-Callouts / Charts — abgeleitet aus --theme-brand-primary (Light).
+   * Dark: html.dark überschreibt mit aufgehellten Mix-Werten.
+   */
+  --theme-brand-callout-bg: color-mix(in srgb, var(--theme-brand-primary) 9%, var(--shell-muted-bg));
+  --theme-brand-callout-border: color-mix(in srgb, var(--theme-brand-primary) 26%, var(--shell-border-subtle));
+  --theme-brand-callout-chip-bg: color-mix(in srgb, var(--theme-brand-primary) 14%, var(--shell-main-bg));
+  --theme-brand-chart-fill: var(--theme-brand-primary);
+
+  --shell-accent: var(--theme-brand-accent);
+  --shell-interactive: var(--theme-interactive);
+
+  --nav-link-active-bg: var(--theme-tint);
+  --vert-tab-active-bg: var(--theme-tint);
+  /* Ausgewählt ohne farbigen Rahmen (Inhaber Okt. 2026): nur Fläche und Schrift. */
+  --vert-tab-active-border: transparent;
+  /* shadcn/ui-Semantik → bestehende Shell-/Theme-Tokens (keine zweite Farbquelle) */
+  --background: var(--shell-app-bg);
+  --foreground: var(--shell-text-primary);
+  --card: var(--shell-card-bg);
+  --card-foreground: var(--shell-text-primary);
+  --popover: var(--color-surface);
+  --popover-foreground: var(--shell-text-primary);
+  --primary: var(--vert-tab-active-bg);
+  --primary-foreground: var(--shell-text-primary);
+  --secondary: var(--shell-muted-bg);
+  --secondary-foreground: var(--shell-text-primary);
+  --muted: var(--shell-muted-bg);
+  --muted-foreground: var(--shell-text-muted);
+  --accent: var(--shell-muted-bg);
+  --accent-foreground: var(--shell-text-primary);
+  --destructive: #b4000a;
+  --border: var(--shell-border-subtle);
+  --input: var(--shell-border-control);
+  --ring: var(--theme-brand-primary);
+  /*
+   * Chart-Kategorienpalette (8 Slots, feste Reihenfolge — nie zyklisch neu
+   * vergeben). Validiert gegen die helle Kartenflaeche (#ffffff):
+   * CVD-Trennung schlechtestes Nachbarpaar ΔE 24.2, Lightness-Band + Chroma ok.
+   * Slots 2/3/7 liegen unter 3:1 Kontrast → Charts liefern immer Tooltip,
+   * Legende bzw. sichtbare Labels (Relief-Regel). Dunkle Stufen: html.dark.
+   */
+  --chart-1: #2a78d6; /* Blau */
+  --chart-2: #1baf7a; /* Aqua */
+  --chart-3: #eda100; /* Gelb */
+  --chart-4: #008300; /* Gruen */
+  --chart-5: #4a3aa7; /* Violett */
+  --chart-6: #e34948; /* Rot */
+  --chart-7: #e87ba4; /* Magenta */
+  --chart-8: #eb6834; /* Orange */
+  --radius: 5px;
+  --sidebar: var(--shell-sidebar-bg);
+  --sidebar-foreground: var(--shell-text-primary);
+  --sidebar-primary: var(--nav-link-active-bg);
+  --sidebar-primary-foreground: var(--shell-text-primary);
+  --sidebar-accent: var(--shell-nav-hover-bg);
+  --sidebar-accent-foreground: var(--shell-text-primary);
+  --sidebar-border: var(--shell-border-subtle);
+  --sidebar-ring: var(--theme-brand-primary);
+
+  /* Industry / Simplave — Light (docs/design/simplave-2026-09-15) */
+  --color-bg: #f2f2f3;
+  --color-surface: #e9e9ea;
+  --color-text: #1d1f20;
+  --color-accent: var(--theme-brand-primary);
+  --color-accent-2: color-mix(in srgb, var(--theme-brand-primary) 72%, white);
+  --color-divider: color-mix(in srgb, var(--color-text) 16%, transparent);
+  --color-neutral-100: #f5f5f8;
+  --color-neutral-200: #e7e7ea;
+  --color-neutral-300: #d4d4d7;
+  --color-neutral-400: #b7b7ba;
+  --color-neutral-500: #98989b;
+  --color-neutral-600: #7a7a7d;
+  --color-neutral-700: #5d5d60;
+  --color-neutral-800: #424244;
+  --color-neutral-900: #2b2b2d;
+  /* Akzentskala aus der Firmenfarbe (vorher fest blau: andere Firmenfarben blieben blau). */
+  --color-accent-100: color-mix(in srgb, var(--theme-brand-primary) 8%, white);
+  --color-accent-200: color-mix(in srgb, var(--theme-brand-primary) 18%, white);
+  --color-accent-300: color-mix(in srgb, var(--theme-brand-primary) 34%, white);
+  --color-accent-400: color-mix(in srgb, var(--theme-brand-primary) 55%, white);
+  --color-accent-500: color-mix(in srgb, var(--theme-brand-primary) 80%, white);
+  --color-accent-600: var(--theme-brand-primary);
+  --color-accent-700: color-mix(in srgb, var(--theme-brand-primary) 68%, black);
+  --color-accent-800: color-mix(in srgb, var(--theme-brand-primary) 48%, black);
+  --color-accent-900: color-mix(in srgb, var(--theme-brand-primary) 32%, black);
+  /* Ausgewählt / Icon-Feld: helle Fläche und dunkle Schrift in der Firmenfarbe, ohne Rahmen. */
+  --theme-tint: color-mix(in srgb, var(--theme-brand-primary) 14%, white);
+  --theme-ink: color-mix(in srgb, var(--theme-brand-primary) 68%, black);
+  --fg-on-accent: #fff;
+  --sel-bg: var(--color-accent-900);
+  --sel-fg: #fff;
+  --tone-ok: #1a7046;
+  --tone-warn: #845b12;
+  --tone-bad: #a8432c;
+  /* Statustöne (Inhaber Okt. 2026): fest, nur Info folgt der Firmenfarbe.
+     Punkt = volle Farbe mit weißem Icon; -bg/-border/-fg für Hinweisflächen. */
+  --status-ok: #23804f;
+  --status-warn: #a87800;
+  --status-bad: #c0392b;
+  --status-info: var(--theme-button-primary-bg);
+  --status-neutral: #6b6b70;
+  --status-ok-bg: #e4f3ea;
+  --status-warn-bg: #fbf1cf;
+  --status-bad-bg: #fbe6e2;
+  --status-info-bg: var(--theme-tint);
+  --status-ok-border: color-mix(in srgb, var(--status-ok) 32%, white);
+  --status-warn-border: color-mix(in srgb, var(--status-warn) 32%, white);
+  --status-bad-border: color-mix(in srgb, var(--status-bad) 32%, white);
+  --status-info-border: var(--theme-brand-callout-border);
+  --status-ok-fg: #1d6b43;
+  --status-warn-fg: #6e5100;
+  --status-bad-fg: #a3341f;
+  --status-info-fg: var(--theme-ink);
+  --tone-accent-text: var(--color-accent-700);
+  --tone-warn-fill: rgba(154, 107, 22, 0.1);
+  --row-alert-bg: #f6eceb;
+  --space-1: 3.4px;
+  --space-2: 6.8px;
+  --space-3: 10.2px;
+  --space-4: 13.6px;
+  --space-6: 20.4px;
+  --space-8: 27.2px;
+}
+
+@media (max-width: 767px) {
+  /*
+   * Container und Formularfelder: 5px wie Hub-Kacheln, dezent nicht rund.
+   */
+  html,
+  body {
+    overflow-x: hidden;
+    overscroll-behavior-x: none;
+  }
+
+  [data-slot="input"],
+  [data-slot="select-trigger"],
+  [data-slot="textarea"] {
+    border-radius: 5px;
+  }
+}
+
+/*
+ * Übersicht-Dashboard (nur DashboardGrid): bewusst gedämpfte Chart-Farben.
+ * Jeder Slot wird mit Neutralgrau gemischt → geringere Sättigung, ruhigeres
+ * Bild ("leichter fürs Auge"). Nur hier gescoped – Finance-/HR-Analytics
+ * behalten die volle, CVD-validierte Palette.
+ */
+.dashboard-overview-charts {
+  --chart-1: color-mix(in srgb, #2a78d6 66%, #7d828a);
+  --chart-2: color-mix(in srgb, #1baf7a 66%, #7d828a);
+  --chart-3: color-mix(in srgb, #eda100 66%, #7d828a);
+  --chart-4: color-mix(in srgb, #008300 66%, #7d828a);
+  --chart-5: color-mix(in srgb, #4a3aa7 66%, #7d828a);
+  --chart-6: color-mix(in srgb, #e34948 66%, #7d828a);
+  --chart-7: color-mix(in srgb, #e87ba4 66%, #7d828a);
+  --chart-8: color-mix(in srgb, #eb6834 66%, #7d828a);
+}
+
+html.dark .dashboard-overview-charts {
+  --chart-1: color-mix(in srgb, #3987e5 70%, #9298a0);
+  --chart-2: color-mix(in srgb, #199e70 70%, #9298a0);
+  --chart-3: color-mix(in srgb, #c98500 70%, #9298a0);
+  --chart-4: color-mix(in srgb, #008300 70%, #9298a0);
+  --chart-5: color-mix(in srgb, #9085e9 70%, #9298a0);
+  --chart-6: color-mix(in srgb, #e66767 70%, #9298a0);
+  --chart-7: color-mix(in srgb, #d55181 70%, #9298a0);
+  --chart-8: color-mix(in srgb, #d95926 70%, #9298a0);
+}
+
+html.dark {
+  /* Native Controls (Input/Select) nutzen FieldText — ohne dark scheme schwarz auf dunkler Fläche. */
+  color-scheme: dark;
+  /* Industry Nachtmodus (Simplave Mobile dVars) */
+  --shell-app-bg: #161b21;
+  --shell-main-bg: #161b21;
+  --shell-header-bg: var(--shell-main-bg);
+  --shell-sidebar-bg: var(--shell-main-bg);
+  --shell-card-bg: #22303d;
+  --shell-muted-bg: #1a222b;
+  --shell-border-subtle: rgba(231, 233, 236, 0.17);
+  --shell-border-strong: rgba(231, 233, 236, 0.28);
+  --shell-border-control: rgba(231, 233, 236, 0.45);
+  --shell-text-primary: #e7e9ec;
+  --shell-text-secondary: #d3e0eb;
+  --shell-text-muted: #b3c4d4;
+  --shell-nav-hover-bg: #22303d;
+  --color-bg: #161b21;
+  --color-surface: #1a222b;
+  --color-text: #e7e9ec;
+  --color-divider: rgba(231, 233, 236, 0.17);
+  --color-neutral-100: #1a222b;
+  --color-neutral-200: #22303d;
+  --color-neutral-300: #2a3947;
+  --color-neutral-400: #3c4c5c;
+  --color-neutral-500: #5d7085;
+  --color-neutral-600: #95a9bd;
+  --color-neutral-700: #b3c4d4;
+  --color-neutral-800: #d3e0eb;
+  --color-neutral-900: #eef3f8;
+  --color-accent: color-mix(in srgb, var(--theme-brand-primary) 60%, white);
+  --color-accent-100: color-mix(in srgb, var(--theme-brand-primary) 12%, #141b22);
+  --color-accent-200: color-mix(in srgb, var(--theme-brand-primary) 20%, #141b22);
+  --color-accent-300: color-mix(in srgb, var(--theme-brand-primary) 34%, #141b22);
+  --color-accent-400: color-mix(in srgb, var(--theme-brand-primary) 55%, #141b22);
+  --color-accent-500: color-mix(in srgb, var(--theme-brand-primary) 80%, white);
+  --color-accent-600: color-mix(in srgb, var(--theme-brand-primary) 60%, white);
+  --color-accent-700: color-mix(in srgb, var(--theme-brand-primary) 42%, white);
+  --color-accent-800: color-mix(in srgb, var(--theme-brand-primary) 22%, white);
+  --color-accent-900: color-mix(in srgb, var(--theme-brand-primary) 10%, white);
+  --theme-tint: color-mix(in srgb, var(--theme-brand-primary) 24%, #141b22);
+  --theme-ink: color-mix(in srgb, var(--theme-brand-primary) 45%, white);
+  /* Tenant primary stays the button fill; glyph comes from --fg-on-accent on html. */
+  --sel-bg: color-mix(in srgb, var(--theme-brand-primary) 60%, white);
+  --sel-fg: #14212d;
+  --tone-ok: #7fd1a6;
+  --tone-warn: #e0c06f;
+  --tone-bad: #f0917a;
+  --status-ok: #2f9d63;
+  --status-warn: #c89400;
+  --status-bad: #d9503d;
+  --status-info: var(--theme-brand-primary);
+  --status-neutral: #7c858f;
+  --status-ok-bg: #173a29;
+  --status-warn-bg: #3a3012;
+  --status-bad-bg: #45201a;
+  --status-ok-border: color-mix(in srgb, var(--status-ok) 45%, #161b21);
+  --status-warn-border: color-mix(in srgb, var(--status-warn) 45%, #161b21);
+  --status-bad-border: color-mix(in srgb, var(--status-bad) 45%, #161b21);
+  --status-ok-fg: #8fdab2;
+  --status-warn-fg: #f0d27a;
+  --status-bad-fg: #f4a08d;
+  --tone-accent-text: color-mix(in srgb, var(--theme-brand-primary) 60%, white);
+  --tone-warn-fill: rgba(224, 192, 111, 0.14);
+  --row-alert-bg: #2b2020;
+
+  /*
+   * Chart-Palette, dunkle Stufen — dieselben 8 Hues, fuer die dunkle
+   * Kartenflaeche (#262626) gestuft und als Set validiert (alle >= 3:1,
+   * CVD-Floor-Band → Charts fuehren Legende/Labels + 2px-Lücken zwischen Marks).
+   * Kein automatischer Flip, sondern eigene Stufen.
+   */
+  --chart-1: #3987e5;
+  --chart-2: #199e70;
+  --chart-3: #c98500;
+  --chart-4: #008300;
+  --chart-5: #9085e9;
+  --chart-6: #e66767;
+  --chart-7: #d55181;
+  --chart-8: #d95926;
+
+  --theme-interactive-hover: color-mix(in srgb, var(--theme-brand-primary) 82%, white);
+  --theme-link: color-mix(in srgb, var(--theme-brand-primary) 62%, var(--shell-text-primary));
+  --theme-link-hover: color-mix(in srgb, var(--theme-brand-primary) 88%, white);
+  --destructive: #ff7b7d;
+  --theme-inline-link: color-mix(in srgb, var(--theme-brand-primary) 62%, var(--shell-text-primary));
+  --theme-inline-link-hover: color-mix(in srgb, var(--theme-brand-primary) 78%, var(--shell-text-primary));
+  --theme-badge-soft-text: color-mix(in srgb, var(--theme-brand-accent) 42%, var(--shell-text-primary));
+
+  /**
+   * Dark: Marken-Callouts/Charts aufhellen — Rohfarbe bleibt, abgeleitete Flächen
+   * mischen stärker mit #fff + shell-card-bg für sichtbaren Kontrast auf dunklem Main.
+   */
+  --theme-brand-callout-bg: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--theme-brand-primary) 30%, var(--shell-card-bg)) 82%,
+    #ffffff
+  );
+  --theme-brand-callout-border: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--theme-brand-primary) 58%, #ffffff) 38%,
+    var(--shell-border-strong)
+  );
+  --theme-brand-callout-chip-bg: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--theme-brand-primary) 42%, #ffffff) 24%,
+    var(--shell-card-bg)
+  );
+  --theme-brand-chart-fill: color-mix(in srgb, var(--theme-brand-primary) 68%, #ffffff);
+  --theme-card-accent-border: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--theme-brand-primary) 52%, #ffffff) 32%,
+    var(--shell-border-subtle)
+  );
+
+  --shell-accent: var(--theme-brand-accent);
+  --shell-interactive: var(--theme-interactive);
+
+  /* Hinweis-/Placeholder-Surfaces: eine Stufe wertiger als reines muted (Polish-Pass) */
+  --shell-hint-surface-bg: color-mix(in srgb, var(--shell-card-bg) 78%, #ffffff);
+
+  --nav-link-active-bg: var(--theme-tint);
+  --vert-tab-active-bg: var(--theme-tint);
+  /* Ausgewählt ohne farbigen Rahmen (Inhaber Okt. 2026): nur Fläche und Schrift. */
+  --vert-tab-active-border: transparent;
+
+  --background: var(--shell-app-bg);
+  --foreground: var(--shell-text-primary);
+  --card: var(--shell-card-bg);
+  --card-foreground: var(--shell-text-primary);
+  --popover: var(--color-surface);
+  --popover-foreground: var(--shell-text-primary);
+  --primary: var(--vert-tab-active-bg);
+  --primary-foreground: var(--shell-text-primary);
+  --secondary: var(--shell-muted-bg);
+  --secondary-foreground: var(--shell-text-primary);
+  --muted: var(--shell-muted-bg);
+  --muted-foreground: var(--shell-text-muted);
+  --accent: var(--shell-muted-bg);
+  --accent-foreground: var(--shell-text-primary);
+  --border: var(--shell-border-subtle);
+  --input: var(--shell-border-control);
+  --ring: var(--theme-brand-primary);
+  --sidebar: var(--shell-sidebar-bg);
+  --sidebar-foreground: var(--shell-text-primary);
+  --sidebar-primary: var(--nav-link-active-bg);
+  --sidebar-primary-foreground: var(--shell-text-primary);
+  --sidebar-accent: var(--shell-nav-hover-bg);
+  --sidebar-accent-foreground: var(--shell-text-primary);
+  --sidebar-border: var(--shell-border-subtle);
+  --sidebar-ring: var(--theme-brand-primary);
+}
+
+/**
+ * Pre-Auth-Installer-Flächen (`/configure/*`, `/auth/*`): Festes Design aus
+ * dunklem Verlauf + hellen weißen Karten – bewusst THEME-UNABHÄNGIG. Hier die
+ * Shell-Tokens hart auf die Light-Werte setzen, damit token-basierte UI
+ * (kanonische Buttons `btn-primary`/`ui-btn-*`, `ui-card` etc.) auch bei aktivem
+ * `html.dark` (OS-/App-Präferenz, die in diese Routen hineinleckt) in ihrer
+ * hellen, lesbaren Variante rendert. Verhindert weiße Schrift auf hellen Buttons.
+ */
+.ui-installer-surface {
+  --shell-app-bg: #f5f5f5;
+  --shell-header-bg: #fafafa;
+  --shell-sidebar-bg: #ececec;
+  --shell-main-bg: #f5f5f5;
+  --shell-card-bg: #ffffff;
+  --shell-muted-bg: #eeeeee;
+  --shell-border-subtle: #e5e5e5;
+  --shell-border-strong: #a3a3a3;
+  --shell-text-primary: #171717;
+  --shell-text-secondary: #404040;
+  --shell-text-muted: #737373;
+  --shell-nav-hover-bg: #e5e5e5;
+  --nav-link-active-bg: color-mix(in srgb, var(--theme-brand-primary) 26%, var(--shell-sidebar-bg));
+  --vert-tab-active-bg: color-mix(in srgb, var(--theme-brand-primary) 24%, var(--shell-main-bg));
+  /* Ausgewählt ohne farbigen Rahmen (Inhaber Okt. 2026): nur Fläche und Schrift. */
+  --vert-tab-active-border: transparent;
+  /* Configure/Auth: gleicher 5px-Steuerelement-Radius wie die App-Shell */
+  --radius: 5px;
+  --radius-sm: 5px;
+  --radius-md: 5px;
+  --radius-lg: 5px;
+  --radius-xl: 5px;
+  --radius-2xl: 5px;
+  --radius-3xl: 5px;
+  --radius-4xl: 5px;
+  /* shadcn-Semantik: feste helle Werte (html.dark darf nicht durchschlagen) */
+  --background: var(--shell-card-bg);
+  --foreground: var(--shell-text-primary);
+  --primary: color-mix(in srgb, var(--theme-brand-primary) 28%, var(--shell-card-bg));
+  --primary-foreground: var(--shell-text-primary);
+  --secondary: var(--shell-muted-bg);
+  --secondary-foreground: var(--shell-text-primary);
+  --muted: var(--shell-muted-bg);
+  --muted-foreground: var(--shell-text-muted);
+  --accent: var(--shell-muted-bg);
+  --accent-foreground: var(--shell-text-primary);
+  --border: var(--shell-border-subtle);
+  --input: var(--shell-border-control);
+  --card: var(--shell-card-bg);
+  --card-foreground: var(--shell-text-primary);
+  --popover: var(--color-surface);
+  --popover-foreground: var(--shell-text-primary);
+  /* Auth/Configure-Hintergrund (#0a1638 / #2f4568 aus grainient-config) */
+  --installer-cta-bg: #0a1638;
+  --installer-cta-bg-hover: #2f4568;
+  --installer-cta-border: #2f4568;
+  --installer-cta-border-hover: #3d5478;
+  --installer-cta-fg: #ffffff;
+  color-scheme: light;
+}
+
+/*
+ * Login/Setup: die Fläche ist #020610. html/body bleiben sonst weiß
+ * (Phone-Shell). iOS malt damit Statusleiste und Home-Indikator weiß
+ * über den Verlauf — oben abgeschnitten, unten eine springende Kante.
+ */
+html:has(.ui-installer-surface),
+html:has(.ui-installer-surface) body {
+  background: #020610;
+  background-color: #020610;
+}
+
+.auth-viewport {
+  position: fixed;
+  inset: 0;
+  height: auto;
+  min-height: 0;
+}
+
+.auth-safe-frame {
+  padding-top: max(1.5rem, env(safe-area-inset-top, 0px));
+  padding-right: max(1.5rem, env(safe-area-inset-right, 0px));
+  padding-bottom: max(1.5rem, env(safe-area-inset-bottom, 0px));
+  padding-left: max(1.5rem, env(safe-area-inset-left, 0px));
+}
+
+/**
+ * Installer: helle Steuerelemente brauchen dunklen Text (main.text-white würde sonst erben).
+ * `button { color: inherit }` liegt in `@layer base`; hier !important gegen den weißen Parent.
+ */
+.ui-installer-popover {
+  --background: #ffffff;
+  --foreground: #171717;
+  --popover: #ffffff;
+  --popover-foreground: #171717;
+  --accent: #eeeeee;
+  --accent-foreground: #171717;
+  --muted-foreground: #737373;
+  --border: #e5e5e5;
+  --color-background: #ffffff;
+  --color-foreground: #171717;
+  --color-popover: #ffffff;
+  --color-popover-foreground: #171717;
+  --color-accent: #eeeeee;
+  --color-accent-foreground: #171717;
+  --color-muted-foreground: #737373;
+  --color-border: #e5e5e5;
+  background-color: #ffffff !important;
+  color: #171717 !important;
+  color-scheme: light;
+}
+
+.ui-installer-popover [data-slot="select-item"],
+.ui-installer-popover [role="option"] {
+  color: #171717 !important;
+}
+
+.ui-installer-popover [data-slot="select-item"] *:not(svg),
+.ui-installer-popover [role="option"] *:not(svg) {
+  color: #171717 !important;
+}
+
+.ui-installer-popover [data-slot="select-item"]:hover,
+.ui-installer-popover [role="option"]:hover,
+.ui-installer-popover [data-slot="select-item"][data-highlighted],
+.ui-installer-popover [role="option"][data-highlighted],
+.ui-installer-popover [data-slot="select-item"]:focus,
+.ui-installer-popover [data-slot="select-item"]:focus-visible,
+.ui-installer-popover [role="option"]:focus,
+.ui-installer-popover [role="option"]:focus-visible {
+  background-color: #eeeeee !important;
+  color: #171717 !important;
+}
+
+.ui-installer-popover [data-slot="select-item"]:hover *:not(svg),
+.ui-installer-popover [role="option"]:hover *:not(svg),
+.ui-installer-popover [data-slot="select-item"][data-highlighted] *:not(svg),
+.ui-installer-popover [role="option"][data-highlighted] *:not(svg),
+.ui-installer-popover [data-slot="select-item"]:focus *:not(svg),
+.ui-installer-popover [role="option"]:focus *:not(svg) {
+  color: #171717 !important;
+}
+
+.ui-installer-popover .text-muted-foreground,
+.ui-installer-popover [data-slot="select-item"] .text-muted-foreground {
+  color: #737373 !important;
+}
+
+/* Auth/Installer: shadcn primary buttons on light installer surfaces */
+.ui-installer-surface :where(button, a).bg-primary,
+.ui-installer-surface [data-slot="button"].bg-primary {
+  background-color: color-mix(in srgb, var(--theme-brand-primary) 28%, var(--shell-card-bg));
+  color: var(--shell-text-primary);
+}
+.ui-installer-surface :where(button, a).bg-primary:hover:not(:disabled),
+.ui-installer-surface [data-slot="button"].bg-primary:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--theme-brand-primary) 38%, var(--shell-card-bg));
+  color: var(--shell-text-primary);
+}
+
+/* Installer: voller dunkler Primär-CTA (Login, MFA, Setup) — feste Hintergrundtöne, nicht Mandanten-Theme */
+.ui-installer-surface :where(button, a).installer-primary-solid,
+.ui-installer-surface [data-slot="button"].installer-primary-solid {
+  background-color: var(--installer-cta-bg) !important;
+  border-color: var(--installer-cta-border) !important;
+  color: var(--installer-cta-fg) !important;
+  --primary-foreground: var(--installer-cta-fg);
+}
+.ui-installer-surface :where(button, a).installer-primary-solid:hover:not(:disabled),
+.ui-installer-surface [data-slot="button"].installer-primary-solid:hover:not(:disabled) {
+  background-color: var(--installer-cta-bg-hover) !important;
+  border-color: var(--installer-cta-border-hover) !important;
+  color: var(--installer-cta-fg) !important;
+}
+
+/* Embedded Configure-Panel: Ghost-CTA auf dunklem Hero (z. B. „Konfiguration ändern“) */
+.ui-installer-surface
+  .configure-panel-embedded-actions
+  :where(button, a).bg-primary:not(.installer-primary-solid),
+.ui-installer-surface
+  .configure-panel-embedded-actions
+  [data-slot="button"].bg-primary:not(.installer-primary-solid) {
+  background-color: transparent;
+  border-color: rgba(255, 255, 255, 0.36);
+  color: #ffffff;
+  opacity: 1;
+}
+.ui-installer-surface
+  .configure-panel-embedded-actions
+  :where(button, a).bg-primary:not(.installer-primary-solid):hover:not(:disabled),
+.ui-installer-surface
+  .configure-panel-embedded-actions
+  [data-slot="button"].bg-primary:not(.installer-primary-solid):hover:not(:disabled) {
+  background-color: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.5);
+  color: #ffffff;
+}
+
+/* Embedded Configure-Panel: „Zur Anmeldung“ nach abgeschlossenem Setup */
+.ui-installer-surface
+  .configure-panel-embedded-actions
+  :where(button, a).installer-primary-solid,
+.ui-installer-surface
+  .configure-panel-embedded-actions
+  [data-slot="button"].installer-primary-solid {
+  background-color: rgba(32, 61, 105, 0.5);
+  border-color: rgba(255, 255, 255, 0.3);
+  color: #ffffff !important;
+  --primary-foreground: #ffffff;
+  opacity: 1;
+}
+.ui-installer-surface
+  .configure-panel-embedded-actions
+  :where(button, a).installer-primary-solid:hover:not(:disabled),
+.ui-installer-surface
+  .configure-panel-embedded-actions
+  [data-slot="button"].installer-primary-solid:hover:not(:disabled) {
+  background-color: rgba(32, 61, 105, 0.65);
+  border-color: rgba(255, 255, 255, 0.5);
+  color: #ffffff !important;
+}
+.ui-installer-surface :where(button, a).bg-background,
+.ui-installer-surface [data-slot="button"].bg-background,
+.ui-installer-surface :where(button, a).bg-card,
+.ui-installer-surface [data-slot="button"].bg-card {
+  background-color: var(--shell-card-bg);
+  border-color: var(--shell-border-subtle);
+  color: var(--shell-text-primary) !important;
+}
+.ui-installer-surface :where(button, a).bg-background:hover,
+.ui-installer-surface [data-slot="button"].bg-background:hover,
+.ui-installer-surface :where(button, a).bg-card:hover:not(:disabled),
+.ui-installer-surface [data-slot="button"].bg-card:hover:not(:disabled) {
+  background-color: var(--shell-muted-bg);
+  color: var(--shell-text-primary) !important;
+}
+.ui-installer-surface :where(button, a)[class*="bg-destructive"],
+.ui-installer-surface [data-slot="button"][class*="bg-destructive"] {
+  background-color: color-mix(in srgb, var(--destructive) 10%, var(--shell-card-bg));
+  color: var(--destructive);
+}
+.ui-installer-surface :where(button, a)[class*="bg-destructive"]:hover,
+.ui-installer-surface [data-slot="button"][class*="bg-destructive"]:hover {
+  background-color: color-mix(in srgb, var(--destructive) 18%, var(--shell-card-bg));
+  color: var(--destructive);
+}
+
+/**
+ * Einheitliche Close-/Back-Chrome-Knöpfe (outline icon, size-8).
+ * Shell-Tokens — in Light und Dark lesbar auf --shell-card-bg-Flächen.
+ */
+[data-slot="button"][data-close-button],
+[data-slot="button"][data-back-button],
+[data-close-button],
+[data-back-button] {
+  border-color: var(--shell-border-strong) !important;
+  background-color: var(--shell-card-bg) !important;
+  color: var(--shell-text-secondary) !important;
+}
+[data-slot="button"][data-close-button]:hover:not(:disabled),
+[data-slot="button"][data-back-button]:hover:not(:disabled),
+[data-close-button]:hover:not(:disabled),
+[data-back-button]:hover:not(:disabled) {
+  border-color: var(--shell-border-strong) !important;
+  background-color: var(--shell-nav-hover-bg) !important;
+  color: var(--shell-text-primary) !important;
+}
+[data-slot="button"][data-close-button] svg,
+[data-slot="button"][data-back-button] svg,
+[data-close-button] svg,
+[data-back-button] svg {
+  pointer-events: none;
+  flex-shrink: 0;
+  color: inherit !important;
+}
+
+/**
+ * GUI-Scale: Root-`rem` skaliert → Tailwind `text-*`, `p-*`, `h-*`, `w-*` (rem-basiert) wirken projektweit.
+ * Siehe `DocumentThemeSync`, `loadBranding().gui_scale`, `docs/internal/THEME_DESIGN_SYSTEM.md`.
+ */
+html {
+  font-size: calc(16px * var(--gui-scale, 1));
+  /* Füllt Statusleiste/Overscroll in derselben Farbe wie der Shell-Kopf. */
+  background-color: var(--shell-main-bg);
+}
+
+/**
+ * Inhalt füllt den Bildschirm — kein leerer Balken auf der ganzen Inset.
+ * iOS 26 setzt env(safe-area-inset-top) oft auf die Liquid-Glass-Leiste (~160px).
+ *
+ * Overlay (Suche, Atlas, Chat, Dialoge) und In-Page-Chrome teilen dasselbe
+ * Island-Padding (≤47px + 3px). Ein max(47px, env) oder die volle env würde
+ * eine zweite Safe-Area stapeln, wenn Safari den Layout-Viewport schon unter
+ * der Statusleiste beginnt (env dann 0) — genau die Luft aus den UAT-Fotos.
+ */
+:root {
+  --mobile-overlay-top: 0px;
+  --mobile-chrome-top: 0px;
+}
+
+@supports (-webkit-touch-callout: none) {
+  [data-swipe-opens-menu] {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  @media (max-width: 767px) {
+    [data-sidebar="sidebar"][data-mobile="true"] {
+      padding: 0 !important;
+    }
+
+    [data-mobile-nav-hub] button {
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --mobile-chrome-top: calc(min(47px, env(safe-area-inset-top, 0px)) + 3px);
+    --mobile-overlay-top: var(--mobile-chrome-top);
+    /* Phone: neutrale Fläche (weiß/schwarz), keine graue Shell-Tint */
+    --shell-app-bg: #ffffff;
+    --shell-main-bg: #ffffff;
+    --shell-header-bg: #ffffff;
+    --background: #ffffff;
+    --color-bg: #ffffff;
+  }
+
+  html.dark {
+    --shell-app-bg: #000000;
+    --shell-main-bg: #000000;
+    --shell-header-bg: #000000;
+    --background: #000000;
+    --color-bg: #000000;
+  }
+
+  .tree-page-main > .ui-section {
+    padding-top: 0.5rem;
+  }
+
+  [data-shell-header],
+  [data-mail-compact-header],
+  [data-mail-calendar-header],
+  [data-mail-message-toolbar],
+  [data-mobile-first-chrome] {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    padding-top: var(--mobile-chrome-top) !important;
+    background-color: var(--shell-main-bg) !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  /*
+   * Hub-Kopf: Island-Padding plus py-3 wie die mobile Suche
+   * (`px-4 py-3`), weil !important sonst das Tailwind-pt ersetzt.
+   */
+  [data-mobile-nav-hub] [data-mobile-first-chrome] {
+    padding-top: calc(var(--mobile-chrome-top) + 0.75rem) !important;
+  }
+
+  /*
+   * Module (Projekte, Mail, Wiki, …) sitzen im Content-Body unter dem
+   * Stage-Spacer. Kein zweites Island-Padding in der Seite.
+   * Hub-Overlay liegt nicht im Body und behält das Padding oben.
+   */
+  [data-shell-content-body] :is(
+    [data-shell-header],
+    [data-mail-compact-header],
+    [data-mail-calendar-header],
+    [data-mail-message-toolbar],
+    [data-mobile-first-chrome]
+  ) {
+    padding-top: 0 !important;
+  }
+
+  [data-browse-mobile-tools-menu] :is(button, a)[aria-label]:not(:has(span)):after {
+    content: attr(aria-label);
+    margin-inline-start: 0.5rem;
+  }
+
+  [data-shell-content-scroll] {
+    padding-bottom: var(--mobile-chrome-dock-height, 0px);
+    overscroll-behavior-x: none;
+  }
+
+  [data-phone-keyboard-open] .mobile-overlay-safe {
+    padding-bottom: 0 !important;
+  }
+
+  [data-mobile-chrome-header] {
+    position: relative;
+    z-index: 50;
+    background-color: var(--shell-main-bg) !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    touch-action: manipulation;
+  }
+
+  [data-mobile-status-scrim] {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 50;
+    height: var(--mobile-chrome-top);
+    margin-bottom: 0;
+    pointer-events: none;
+    isolation: isolate;
+    opacity: 1;
+    background-color: var(--shell-main-bg) !important;
+    background-image: none;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  /*
+   * iOS 26 frosted alles mit backdrop-filter, inkl. Statusleiste (Material
+   * läuft zum Displayrand aus). Auf dem Phone komplett aus.
+   */
+  [class*="backdrop-blur"],
+  [class*="backdrop-filter"] {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  [data-mobile-scroll-safe-top] {
+    flex-shrink: 0;
+    height: var(--mobile-chrome-top);
+    pointer-events: none;
+    background-color: var(--shell-main-bg);
+  }
+
+  [data-mobile-sidebar-inner] {
+    padding-top: var(--mobile-overlay-top) !important;
+    padding-bottom: max(8px, env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/*
+ * Dokumentseiten (Formulare, Qualifikationen): `min-h-0 flex-1` klemmt den
+ * Inhalt auf die Viewport-Höhe. Ohne min-content clippt das Phone-Dock den
+ * Rest, und der Shell-Scroller hat keine Overflow-Höhe zum Scrollen.
+ * Browse-Listen setzen data-browse-lock-scroll und behalten die Flex-Kette.
+ */
+[data-shell-content-scroll]:not([data-browse-lock-scroll]) [data-shell-content-column],
+[data-shell-content-scroll]:not([data-browse-lock-scroll]) [data-shell-content-body] {
+  min-height: min-content;
+}
+
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  [data-mobile-tab-bar] {
+    /* 34px ist der Home-Indikator. env ist beim ersten Frame oft 0 und
+       springt danach — max hält die Fußleiste an derselben Kante. */
+    padding-bottom: max(34px, env(safe-area-inset-bottom, 0px));
+  }
+
+  .auth-safe-frame {
+    padding-bottom: max(34px, env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/*
+ * Home-Screen-App, statusBarStyle default: iOS schiebt den Viewport schon
+ * unter die Statusleiste. Ein zweites Mindest-Padding (47px) ist die Luft
+ * zum Notch. Oben gilt weiter nur min(47px, env) — bei env 0 also ~3px.
+ */
+
+.mobile-overlay-safe {
+  padding-top: var(--mobile-overlay-top) !important;
+  padding-bottom: max(12px, env(safe-area-inset-bottom, 0px)) !important;
+  padding-left: max(1rem, env(safe-area-inset-left, 0px)) !important;
+  padding-right: max(1rem, env(safe-area-inset-right, 0px)) !important;
+}
+
+.mobile-overlay-close {
+  /* Gleiche Slot-Position wie Hub/Chat-Header: px-3 py-2, 32px-Close. */
+  top: calc(var(--mobile-overlay-top) + 0.5rem);
+  right: 0.75rem;
+}
+
+/*
+ * Handy-Vollbild-Dialog: Kopf so hoch wie der Schließen-Knopf (sonst ragt der Knopf in die
+ * erste Karte), Fußleiste unten am Bildschirm statt mitten auf der Seite.
+ */
+.mobile-overlay-safe[data-slot="dialog-content"] > [data-slot="dialog-header"] {
+  min-height: 3.25rem;
+  justify-content: center;
+}
+.mobile-overlay-safe[data-slot="dialog-content"] > [data-slot="dialog-footer"],
+.mobile-overlay-safe[data-slot="dialog-content"] > :is(form, div) > [data-slot="dialog-footer"] {
+  margin-top: auto;
+}
+.mobile-overlay-safe[data-slot="dialog-content"] > form:has(> [data-slot="dialog-footer"]) {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+/* Atlas/Chat: Header bündig wie MobileNavHub; Safe-Area nur unten (Home-Indikator). */
+.mobile-overlay-safe.mobile-overlay-chrome-flush {
+  padding-top: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+/*
+ * Dialog-Fuß bündig (Inhaber, Oktober 2026): Viele Dialoge legen Felder und Fuß in ein
+ * <form class="… overflow-hidden">. Das Formular schnitt die negativen Ränder des Fußes ab,
+ * es blieb ein weißer Rahmen. Das Formular reicht deshalb selbst bis an den Dialogrand.
+ */
+[data-slot="dialog-content"] > :is(form, div):has(> [data-slot="dialog-footer"]) {
+  margin-inline: -1rem;
+  margin-bottom: -1rem;
+  padding-inline: 1rem;
+  padding-bottom: 1rem;
+}
+
+.mobile-overlay-safe .mobile-overlay-footer-flush {
+  margin-left: calc(-1 * max(1rem, env(safe-area-inset-left, 0px)));
+  margin-right: calc(-1 * max(1rem, env(safe-area-inset-right, 0px)));
+  margin-bottom: calc(-1 * max(12px, env(safe-area-inset-bottom, 0px)));
+  padding-left: max(1rem, env(safe-area-inset-left, 0px));
+  padding-right: max(1rem, env(safe-area-inset-right, 0px));
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+  width: auto;
+  max-width: none;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+/**
+ * iOS zoomt fokussierte Felder, deren berechnete Schrift unter 16 CSS-Pixeln
+ * liegt. Compact-GUI-Scale macht `1rem` zu 14.4px — deshalb absolute 16px
+ * auf dem Telefon, unabhängig von `--gui-scale`. Pinch-Zoom bleibt erlaubt
+ * (kein maximum-scale auf dem Viewport); Notizen können weiter gezoomt werden.
+ */
+@media (max-width: 767px) {
+  [data-mobile-tab-bar] a,
+  [data-mobile-tab-bar] button {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  [data-mobile-tab-bar] a:active,
+  [data-mobile-tab-bar] button:active {
+    opacity: 0.7;
+  }
+
+  [data-shell-content-body] {
+    background-color: var(--shell-main-bg);
+    padding: 0.75rem !important;
+  }
+
+  [data-shell-content-body] .rounded-xl,
+  [data-shell-content-body] .rounded-2xl,
+  [data-shell-content-body] .rounded-3xl,
+  [data-shell-content-body] .rounded-t-xl {
+    border-radius: 5px;
+  }
+
+  [data-shell-content-body] .rounded-xl.border {
+    border-left: none;
+    border-right: none;
+  }
+
+  [data-shell-content-body] .shadow-sm,
+  [data-shell-content-body] .shadow {
+    box-shadow: none;
+  }
+
+  [data-shell-content-body] .ui-card,
+  [data-shell-content-body] .ui-section,
+  [data-shell-content-body] .ui-section-muted,
+  [data-shell-content-body] .ui-stat-card,
+  [data-shell-content-body] .ui-panel,
+  [data-shell-content-body] .tree-page-main {
+    border-radius: 5px;
+    box-shadow: none;
+    background-color: var(--shell-main-bg);
+  }
+
+  [data-shell-content-body] .ui-section {
+    padding: 0;
+  }
+
+  [data-shell-content-body] .ui-card.flex-1,
+  [data-shell-content-body] .ui-section.flex-1,
+  [data-shell-content-body] .org-chart-canvas {
+    border: none;
+    background-color: var(--shell-main-bg);
+  }
+
+  input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="hidden"]):not([type="image"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  /* TipTap u. a. — nicht die Notizfläche: dort soll Pinch-Zoom die Schrift lassen. */
+  [contenteditable="true"]:not(.blocksuite-note-editor [contenteditable="true"]) {
+    font-size: 16px !important;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  /**
+   * shadcn-/Radix-Standard-Tokens an die Shell-Tokens gebunden.
+   * Ohne diese blieben `bg-card`, `bg-muted`, `border-border`, `text-muted-foreground`
+   * usw. (breit in components/documents/* genutzt) undefiniert → keine Fläche/Farbe.
+   * Single Source: Shell-Tokens (flippen automatisch in Dark Mode → echtes Dark).
+   */
+  --color-card: var(--shell-card-bg);
+  --color-card-foreground: var(--shell-text-primary);
+  --color-popover: var(--color-surface);
+  --color-popover-foreground: var(--shell-text-primary);
+  --color-muted: var(--shell-muted-bg);
+  --color-muted-foreground: var(--shell-text-muted);
+  --color-accent: var(--shell-muted-bg);
+  --color-accent-foreground: var(--shell-text-primary);
+  --color-secondary: var(--shell-muted-bg);
+  --color-secondary-foreground: var(--shell-text-primary);
+  --color-border: var(--shell-border-subtle);
+  --color-input: var(--shell-border-strong);
+  --color-ring: var(--theme-brand-primary);
+  --color-primary: var(--vert-tab-active-bg);
+  --color-primary-foreground: var(--shell-text-primary);
+
+  --font-sans: var(--font-barlow), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-heading: var(--font-barlow-condensed), ui-sans-serif, system-ui, sans-serif;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-8: var(--chart-8);
+  --color-chart-7: var(--chart-7);
+  --color-chart-6: var(--chart-6);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-destructive: var(--destructive);
+  --radius: 5px;
+  --radius-sm: 5px;
+  --radius-md: 5px;
+  --radius-lg: 5px;
+  --radius-xl: 5px;
+  --radius-2xl: 5px;
+  --radius-3xl: 5px;
+  --radius-4xl: 5px;
+}
+
+body {
+  /* iOS 26 sampled `body`, nicht `html`. Opak wie der Shell-Kopf, sonst frostet das Glas die Knöpfe. */
+  background: var(--shell-main-bg);
+  color: var(--shell-text-primary);
+}
+
+/** shadcn Primär-Button: Marken-Tint + Lesetext (wie aktiver Tab), nicht Vollfarbe/Weiß */
+[data-slot="button"].bg-primary {
+  border-color: var(--vert-tab-active-border);
+}
+[data-slot="button"].bg-primary:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--company-primary) 34%, var(--shell-main-bg));
+}
+
+/* Globale Scrollbars – dezent, Shell-Farben, Track immer transparent */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--shell-scrollbar-thumb) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: var(--shell-scrollbar-size);
+  height: var(--shell-scrollbar-size);
+  background: transparent;
+}
+
+*::-webkit-scrollbar-track,
+*::-webkit-scrollbar-track-piece {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--shell-scrollbar-thumb);
+  border: none;
+  border-radius: 0;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--shell-scrollbar-thumb-hover);
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/*
+ * Split-Header: die globale `*`-Scrollbar liegt unlayered und schlägt
+ * Tailwind-Utilities (`[scrollbar-width:none]`). Nur der Körper darf
+ * die horizontale Leiste zeigen — der Kopf scrollt unsichtbar mit.
+ */
+[data-slot="app-table-header-scroll"] {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+[data-slot="app-table-header-scroll"]::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/*
+ * ContextTabs im Shell-Subheader / Content: horizontal scrollen ohne
+ * sichtbare Leiste — gleiche Begründung wie Split-Header oben.
+ */
+[data-slot="context-tabs-scroll"] {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+[data-slot="context-tabs-scroll"]::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* Radix/Base-UI ScrollArea – Track transparent, Thumb kantig & volle Rail-Breite */
+[data-slot="scroll-area-scrollbar"] {
+  background: transparent !important;
+  padding: 0 !important;
+}
+
+[data-slot="scroll-area-scrollbar"][data-orientation="vertical"] {
+  width: var(--shell-scrollbar-size) !important;
+}
+
+[data-slot="scroll-area-scrollbar"][data-orientation="horizontal"] {
+  height: var(--shell-scrollbar-size) !important;
+}
+
+[data-slot="scroll-area-thumb"] {
+  background-color: var(--shell-scrollbar-thumb) !important;
+  border-radius: 0 !important;
+}
+
+[data-slot="scroll-area-scrollbar"]:hover [data-slot="scroll-area-thumb"] {
+  background-color: var(--shell-scrollbar-thumb-hover) !important;
+}
+
+/* Design-Einstellung: Scrollbars ausblenden (Scrollen bleibt aktiv) */
+html.scrollbars-hidden * {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+html.scrollbars-hidden *::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+html.scrollbars-hidden [data-slot="scroll-area-scrollbar"] {
+  display: none !important;
+}
+
+/* ------------------------------
+   Global Contrast Improvements
+   ------------------------------ */
+
+   @layer base {
+    body {
+      background-color: var(--shell-app-bg);
+      color: var(--shell-text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      @apply bg-background text-foreground font-sans;
+    }
+
+    p {
+      color: var(--shell-text-secondary);
+    }
+
+    label {
+      color: var(--shell-text-secondary);
+      @apply font-medium;
+    }
+
+    th {
+      color: var(--shell-text-primary);
+      @apply font-semibold;
+    }
+
+    td {
+      color: var(--shell-text-secondary);
+    }
+
+    /* VG-05: Standard-Links → semantische Theme-Tokens */
+    a {
+      color: var(--theme-link);
+      font-weight: 500;
+    }
+
+    a:hover {
+      text-decoration: underline;
+      color: var(--theme-link-hover);
+    }
+
+    /*
+     * Default: Buttons erben Textfarbe. Muss in @layer base bleiben, sonst
+     * schlägt unlayered inherit Tailwind-Utilities — Primär-Buttons würden
+     * --fg-on-accent ignorieren und nie zwischen Weiß/Schwarz springen.
+     */
+    button {
+      color: inherit;
+    }
+
+    /*
+     * Kein globaler Feldrahmen. Die sichtbare Kante kommt von der shadcn-Komponente
+     * (`Input`, `Textarea`, `Select`) bzw. von `.ui-input` / `.ui-input-compact`.
+     */
+    input,
+    select,
+    textarea {
+      color: var(--shell-text-primary);
+      background-color: var(--shell-card-bg);
+      border: 0;
+    }
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid var(--theme-brand-primary);
+      outline-offset: 1px;
+    }
+
+    input[type="checkbox"],
+    input[type="radio"] {
+      border: 1px solid var(--shell-border-strong);
+    }
+
+    select {
+      accent-color: var(--shell-text-muted);
+    }
+
+    html.dark input,
+    html.dark textarea,
+    html.dark select {
+      color-scheme: dark;
+      -webkit-text-fill-color: var(--shell-text-primary);
+    }
+
+    html.dark input::placeholder,
+    html.dark textarea::placeholder {
+      -webkit-text-fill-color: var(--shell-text-muted);
+    }
+
+    html.dark input:-webkit-autofill,
+    html.dark textarea:-webkit-autofill {
+      -webkit-text-fill-color: var(--shell-text-primary);
+      caret-color: var(--shell-text-primary);
+      box-shadow: 0 0 0 1000px var(--shell-card-bg) inset;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: var(--shell-text-muted);
+    }
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+  }
+
+/* --- Light-Mode-Kontrastschicht (transitional, wird mit Textmigration entfernt) ---
+   Hellgraue Tailwind-Texte auf hellen Flächen lesbar halten, bis Seiten auf
+   `ui-text-*` migriert sind. Nur Light-Mode (Dark hat eine eigene Schicht unten).
+   text-gray-300 ist hier eindeutig; die übrigen Stufen setzt die stärkere Schicht unten.
+*/
+html:not(.dark) .text-gray-300 { color: var(--shell-text-muted) !important; }
+/* Tailwind-Statusfarben unterschreiten auf hellen Flächen 4.5:1 (1.9–3.4); auf Status-Tokens umleiten. */
+html:not(.dark) :is(.text-green-600, .text-emerald-600) { color: var(--tone-ok) !important; }
+html:not(.dark) :is(.text-amber-500, .text-amber-600, .text-yellow-600, .text-orange-500, .text-orange-600) { color: var(--tone-warn) !important; }
+html:not(.dark) .text-red-500 { color: var(--tone-bad) !important; }
+html:not(.dark) .text-neutral-600 { color: var(--shell-text-muted) !important; }
+
+/* --- Stronger global contrast boost (dev) ---
+   Make headings/labels/buttons readable even when Tailwind uses gray-600/500.
+*/
+
+@layer components {
+  /** Explizite Text-/Icon-Links (ersetzt häufiges `text-blue-600 hover:underline`) */
+  .ui-link {
+    color: var(--theme-link);
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .ui-link:hover {
+    color: var(--theme-link-hover);
+    text-decoration: underline;
+  }
+  html.dark .ui-link {
+    color: color-mix(in srgb, var(--theme-brand-primary) 55%, var(--shell-text-secondary));
+  }
+  html.dark .ui-link:hover {
+    color: color-mix(in srgb, var(--theme-brand-primary) 68%, var(--shell-text-primary));
+  }
+
+  /** Inline-Links auf Shell-Karten — garantierter Kontrast auf --shell-card-bg */
+  .ui-shell-inline-link {
+    color: var(--theme-inline-link);
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .ui-shell-inline-link:hover {
+    color: var(--theme-inline-link-hover);
+  }
+
+  /** shadcn `Button variant="link"` – Klassen-Alternative (Legacy `.ui-btn-link` entfernt) */
+  /** „Weiche“ Badges / Statuschips mit Markenbezug */
+  .ui-badge-brand-soft {
+    border-radius: 5px;
+    padding: 0.125rem 0.375rem;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 500;
+    background-color: var(--theme-badge-soft-bg);
+    color: var(--theme-badge-soft-text);
+  }
+
+  /** Shell-Header-Chip (z. B. Watchlist-Label, Chart-Grain) — Marken-Tönung aus Tokens */
+  .ui-shell-brand-chip {
+    border: 1px solid var(--theme-brand-callout-border);
+    background-color: var(--theme-brand-callout-chip-bg);
+    color: var(--theme-badge-soft-text);
+  }
+
+  /**
+   * Organigramm-Canvas: dezenter Punkteraster als Hintergrund, damit Pan/Zoom
+   * räumliche Orientierung bekommt (statt leerer weißer Fläche). Farbe folgt dem
+   * Border-Token, ist also in hell/dunkel automatisch stimmig.
+   */
+  .org-chart-canvas {
+    background-image: radial-gradient(var(--shell-border-subtle) 1px, transparent 1px);
+    background-size: 22px 22px;
+    background-position: -1px -1px;
+  }
+
+  /**
+   * Bento-Dashboard: Ab Desktop-Breite (lg) sitzt jedes Widget an seiner exakten
+   * Rasterposition (aus dem Editor übernommen), damit Ansicht und Bearbeiten-Modus
+   * identisch aussehen. Unter 1024px (Handy + Tablet hoch) greifen die Variablen
+   * nicht → einspaltige Stapelung, damit die Kacheln nicht unlesbar schrumpfen.
+   */
+  @media (min-width: 1024px) {
+    .bento-item {
+      grid-column: var(--bento-col);
+      grid-row: var(--bento-row);
+    }
+  }
+
+  .dashboard-grid-stack.grid-stack {
+    min-height: 0;
+  }
+
+  @media (max-width: 1023px) {
+    .dashboard-overview-charts {
+      overflow: visible;
+    }
+    /* Handy: Dashboard füllt die Restfläche und scrollt selbst (ein Port). */
+    .dashboard-page-shell {
+      display: flex;
+      flex: 1 1 0%;
+      flex-direction: column;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .dashboard-grid-stack.grid-stack {
+      min-height: unset;
+      height: auto !important;
+    }
+    /*
+     * Ein Scroll-Port: GridStack-Absolutpositionierung aufheben, damit Karten
+     * in Dokumentfluss-Höhe wachsen. Sonst scrollt die Widget-Mitte intern
+     * und der Rand die Shell — der Kopf wandert dann mit.
+     */
+    .dashboard-grid-stack .grid-stack-item {
+      position: relative !important;
+      left: auto !important;
+      top: auto !important;
+      width: 100% !important;
+      height: auto !important;
+      margin-bottom: 0.75rem;
+    }
+    .dashboard-grid-stack .grid-stack-item-content {
+      position: relative !important;
+      inset: auto !important;
+      overflow: visible;
+      height: auto;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .dashboard-grid-stack .grid-stack-item-content {
+      inset: 0;
+      overflow: hidden;
+    }
+  }
+
+  /** Chart-/Legenden-Balken in Markenfarbe (heller in html.dark via --theme-brand-chart-fill) */
+  .ui-chart-bar-brand {
+    background-color: var(--theme-brand-chart-fill);
+  }
+  .ui-chart-legend-brand {
+    background-color: var(--theme-brand-chart-fill);
+  }
+
+  /** Hinweis-/Akzent-Panel – immer lesbar auf weißen Karten (auch html.dark) */
+  .ui-theme-hint-panel,
+  .ui-alert-info {
+    border-radius: 5px;
+    border: 1px solid var(--theme-card-accent-border);
+    background-color: color-mix(in srgb, var(--theme-brand-primary) 8%, #ffffff);
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+    color: #374151;
+  }
+  .ui-theme-hint-panel-title {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--theme-brand-primary);
+  }
+  .ui-theme-hint-panel-body {
+    font-size: 0.875rem;
+    color: #374151;
+  }
+
+  /** Status-Alerts auf ui-section (Dark: Karte bleibt weiß → keine dark:-Helltexte) */
+  .ui-alert-success {
+    border-radius: 5px;
+    border: 1px solid #bbf7d0;
+    background-color: #f0fdf4;
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+    color: #166534;
+  }
+  .ui-alert-warning {
+    border-radius: 5px;
+    border: 1px solid #fde68a;
+    background-color: #fffbeb;
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+    color: #92400e;
+  }
+  .ui-alert-error {
+    border-radius: 5px;
+    border: 1px solid #fecaca;
+    background-color: #fef2f2;
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+    color: #991b1b;
+  }
+  .ui-alert-error a,
+  .ui-alert-warning a,
+  .ui-alert-info a {
+    color: var(--theme-link);
+    font-weight: 500;
+  }
+
+  /** Kalender „heute“ / leichte Marken-Tönung */
+  .ui-surface-brand-tint {
+    background-color: color-mix(in srgb, var(--theme-brand-primary) 12%, var(--shell-card-bg));
+  }
+  html.dark .ui-surface-brand-tint {
+    background-color: color-mix(in srgb, var(--shell-muted-bg) 88%, var(--shell-main-bg));
+  }
+
+  /** Tab-Zeile aktiv (ersetzt border-blue-600 text-blue-600) */
+  .ui-tab-active {
+    border-bottom-width: 2px;
+    border-bottom-color: var(--theme-brand-primary);
+    color: var(--theme-link);
+    margin-bottom: -1px;
+    font-weight: 500;
+  }
+  .ui-tab-inactive {
+    border-bottom: 2px solid transparent;
+    color: var(--shell-text-secondary);
+  }
+  .ui-tab-inactive:hover {
+    color: var(--shell-text-primary);
+  }
+
+  /** Tabellen-Zeile ausgewählt */
+  .ui-row-selected {
+    background-color: var(--theme-selected-bg);
+  }
+
+  /* Legacy button classes removed — use shadcn <Button> (see 00_Entwicklung/ui/UI-BUTTONS.md). */
+
+  .bg-company-primary {
+    background-color: var(--theme-button-primary-bg);
+  }
+  .border-company-primary {
+    border-color: var(--theme-brand-primary);
+  }
+  .bg-company-primary-soft {
+    background-color: var(--theme-soft-accent-bg);
+  }
+
+  .text-company-primary {
+    color: var(--theme-link);
+  }
+
+  .with-hover-brand-soft:hover {
+    background-color: color-mix(in srgb, var(--theme-brand-primary) 14%, transparent);
+  }
+
+  /**
+   * Erhöhte Inhaltskarte (Referenz: /company/profile) – weiße Fläche, rounded-xl,
+   * dezente Kante; Light mit leichtem Schatten, Dark ohne Schatten auf Shell-Main.
+   */
+  .ui-card {
+    border-radius: 5px;
+    border: none;
+    background-color: var(--shell-card-bg);
+    box-shadow: none;
+  }
+  /**
+   * Organigramm-Abteilungskarten liegen über dem Canvas-Raster und bleiben
+   * auf der Surface-Fläche, auch wenn `.ui-card` weiß ist.
+   */
+  .ui-card.org-chart-department-card {
+    background-color: var(--color-surface);
+    border: 1px solid var(--shell-border-subtle);
+  }
+  /* Dark: echtes Dark – Fläche/Border aus Tokens (--shell-card-bg), nur Schatten entfernen */
+  html.dark .ui-card {
+    box-shadow: none;
+  }
+  .ui-card-hover {
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+  .ui-card-hover:hover {
+    background-color: color-mix(in srgb, var(--shell-card-bg) 82%, var(--shell-muted-bg));
+    border-color: var(--shell-border-strong);
+  }
+
+  /** Formular-Section mit Standard-Padding (Profil-Seite) */
+  .ui-section {
+    border-radius: 5px;
+    border: none;
+    background-color: var(--shell-card-bg);
+    padding: 1.5rem;
+    box-shadow: none;
+  }
+  /* Dark: echtes Dark – Fläche/Border/Text aus Tokens, nur Schatten entfernen */
+  html.dark .ui-section {
+    box-shadow: none;
+  }
+  /** Inhalt auf hellen Hinweis-/Alert-Flächen innerhalb dunkler Karten: dunkler Text bleibt */
+  html.dark .ui-section .ui-theme-hint-panel,
+  html.dark .ui-section .ui-alert-info,
+  html.dark .ui-section .ui-alert-success,
+  html.dark .ui-section .ui-alert-warning,
+  html.dark .ui-section .ui-alert-error,
+  html.dark .ui-card .ui-theme-hint-panel,
+  html.dark .ui-card .ui-alert-info {
+    color: #374151;
+  }
+
+  /** Sekundäre Section — gleiche Fläche wie ui-section / Trend-Karten */
+  .ui-section-muted {
+    border-radius: 5px;
+    border: none;
+    background-color: var(--shell-card-bg);
+    padding: 1.5rem;
+  }
+
+  /** Legacy-Feldrahmen für rohe Inputs mit Klasse `.ui-input` (nicht die shadcn-Komponente). */
+  .ui-input {
+    box-sizing: border-box;
+    width: 100%;
+    height: 2.5rem;
+    border-radius: 5px;
+    border: 1px solid var(--shell-border-strong);
+    background-color: var(--shell-card-bg);
+    padding: 0 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    color: var(--shell-text-primary);
+  }
+  textarea.ui-input {
+    height: auto;
+    min-height: 5rem;
+    padding: 0.5rem 0.75rem;
+  }
+  .ui-input:focus {
+    outline: none;
+    border-color: var(--theme-brand-primary);
+    box-shadow: 0 0 0 2px var(--theme-focus-ring);
+  }
+  select.ui-input {
+    padding-right: 2rem;
+    accent-color: var(--shell-text-muted);
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  select.ui-input:focus {
+    border-color: var(--shell-border-strong);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--shell-text-muted) 24%, transparent);
+  }
+
+  /**
+   * Native color inputs: Swatch füllt den gerundeten Rahmen randlos
+   * (sonst eckiger Innenbereich + Browser-Padding).
+   */
+  input[type="color"] {
+    -webkit-appearance: none;
+    appearance: none;
+    padding: 0;
+    overflow: hidden;
+    background-color: transparent;
+  }
+  input[type="color"]::-webkit-color-swatch-wrapper {
+    padding: 0;
+  }
+  input[type="color"]::-webkit-color-swatch {
+    border: none;
+    border-radius: inherit;
+  }
+  input[type="color"]::-moz-color-swatch {
+    border: none;
+    border-radius: inherit;
+  }
+
+  /** Country-Picker & gleich hohe Custom-Trigger wie ui-input */
+  .ui-combobox-trigger {
+    box-sizing: border-box;
+    display: flex;
+    width: 100%;
+    height: 2.5rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    border-radius: 5px;
+    border: 1px solid var(--shell-border-strong);
+    background-color: var(--shell-card-bg);
+    padding: 0 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    color: var(--shell-text-primary);
+    text-align: left;
+    transition: border-color 0.15s ease;
+  }
+  .ui-combobox-trigger:hover:not(:disabled) {
+    border-color: var(--shell-border-strong);
+  }
+  .ui-combobox-trigger:focus {
+    outline: none;
+    border-color: var(--theme-brand-primary);
+    box-shadow: 0 0 0 2px var(--theme-focus-ring);
+  }
+  .ui-combobox-trigger:disabled {
+    opacity: 0.6;
+  }
+  .ui-combobox-trigger--invalid {
+    border-color: #ef4444;
+  }
+
+  /** Formular-Grid: Felder nicht in der Zeilenhöhe strecken */
+  .ui-form-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  @media (min-width: 768px) {
+    .ui-form-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .ui-form-grid > * {
+    align-self: start;
+  }
+
+  /** Profil-Referenz: Seiten- und Formular-Typografie (Unternehmen-Modul) */
+  .ui-label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--shell-text-secondary);
+  }
+  .ui-label-sm {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--shell-text-secondary);
+  }
+
+  /**
+   * Shell-Sidebar & TopBar-Icons – Referenz: VerticalTreeNav / vert-tab-active-*.
+   * Einheitliche Kanten, 4px-Marken-Akzent links bei aktiv, rounded-md.
+   */
+  .ui-shell-nav-link {
+    display: block;
+    width: 100%;
+    border-radius: 5px;
+    border: 1px solid var(--shell-border-subtle);
+    border-left-width: 4px;
+    border-left-color: transparent;
+    background-color: var(--shell-muted-bg);
+    color: var(--shell-text-secondary);
+    font-weight: 400;
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      color 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+  .ui-shell-nav-link:hover {
+    border-color: var(--shell-border-strong);
+    background-color: var(--shell-nav-hover-bg);
+    color: var(--shell-text-primary);
+  }
+  .ui-shell-nav-link[aria-current="page"],
+  .ui-shell-nav-link--active {
+    border-color: var(--vert-tab-active-border);
+    background-color: var(--nav-link-active-bg);
+    color: var(--shell-text-primary);
+    font-weight: 600;
+    box-shadow:
+      0 1px 2px 0 rgb(15 23 42 / 0.05),
+      inset 0 0 0 1px color-mix(in srgb, var(--company-primary) 16%, transparent);
+  }
+  /**
+   * Shell-Hub-Menubar – horizontale Bereichs-Tabs in MainShellHeader (Shadcn Menubar-Look).
+   * Referenz: docs/internal/SHELL_HUB_MENUBAR.md
+   */
+  .ui-shell-hub-menubar {
+    border-color: var(--shell-border-subtle);
+    background-color: var(--shell-muted-bg);
+    border-radius: 5px;
+  }
+  .ui-shell-hub-mobile-select {
+    border-color: var(--shell-border-subtle);
+    background-color: var(--shell-muted-bg);
+    border-radius: 5px;
+    font-weight: 500;
+    color: var(--shell-text-primary);
+    box-shadow: none;
+  }
+  .ui-shell-hub-mobile-select:hover,
+  .ui-shell-hub-mobile-select[aria-expanded="true"] {
+    background-color: var(--shell-muted-bg);
+    color: var(--shell-text-primary);
+  }
+  @media (max-width: 767px) {
+    .ui-shell-hub-menubar--wrap {
+      row-gap: 1px;
+    }
+  }
+  @media (min-width: 768px) {
+    .ui-shell-hub-menubar--stretch {
+      display: flex;
+      width: 100%;
+    }
+    .ui-shell-hub-menubar--stretch .ui-shell-hub-menubar-item--stretch {
+      flex: 1 1 0;
+      justify-content: center;
+      min-width: 0;
+    }
+  }
+  .ui-shell-hub-menubar-item {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 5px;
+    padding: 2px 6px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+    color: var(--shell-text-secondary);
+    white-space: nowrap;
+    outline: none;
+    user-select: none;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+  .ui-shell-hub-menubar-item:hover {
+    background-color: var(--shell-nav-hover-bg);
+    color: var(--shell-text-primary);
+  }
+  .ui-shell-hub-menubar-item[aria-current="page"],
+  .ui-shell-hub-menubar-item--active {
+    background-color: var(--vert-tab-active-bg);
+    color: var(--shell-text-primary);
+    font-weight: 600;
+    box-shadow:
+      0 1px 2px 0 rgb(15 23 42 / 0.05),
+      inset 0 0 0 1px color-mix(in srgb, var(--company-primary) 16%, transparent);
+  }
+
+  /**
+   * Finance-Steering Zeitraum-Presets (outline/xs Links) – aktiver Zustand wie Hub-Tabs.
+   * Globale Linkfarbe (`a { color: --theme-link }`) neutralisieren.
+   */
+  a.ui-filter-preset-link,
+  a.ui-filter-preset-link:hover {
+    text-decoration: none;
+    color: var(--shell-text-primary);
+  }
+  a.ui-filter-preset-link--active,
+  a.ui-filter-preset-link--active:hover,
+  a.ui-filter-preset-link[aria-current="page"],
+  a.ui-filter-preset-link[aria-current="page"]:hover {
+    border-color: var(--vert-tab-active-border);
+    background-color: var(--vert-tab-active-bg);
+    color: var(--shell-text-primary);
+    font-weight: 600;
+    box-shadow:
+      0 1px 2px 0 rgb(15 23 42 / 0.05),
+      inset 0 0 0 1px color-mix(in srgb, var(--company-primary) 16%, transparent);
+  }
+  .ui-shell-hub-menubar-item:focus-visible {
+    box-shadow:
+      0 0 0 2px var(--shell-main-bg),
+      0 0 0 4px var(--company-primary);
+  }
+
+  .ui-shell-nav-link:focus-visible {
+    outline: none;
+    box-shadow:
+      0 0 0 2px var(--company-primary),
+      0 0 0 4px var(--shell-sidebar-bg);
+  }
+  .ui-shell-nav-link--sub {
+    font-size: 0.875rem;
+    color: var(--shell-text-muted);
+  }
+  .ui-shell-nav-link--sub[aria-current="page"],
+  .ui-shell-nav-link--sub.ui-shell-nav-link--active {
+    color: var(--shell-text-primary);
+  }
+
+  .ui-shell-nav-section {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    border-radius: 5px;
+    border: 1px solid var(--shell-border-subtle);
+    background-color: var(--shell-muted-bg);
+    padding: 0.625rem 0.75rem;
+    text-align: left;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--shell-text-secondary);
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      color 0.15s ease;
+  }
+  .ui-shell-nav-section:hover {
+    border-color: var(--shell-border-strong);
+    background-color: var(--shell-nav-hover-bg);
+    color: var(--shell-text-primary);
+  }
+  .ui-shell-nav-section--open {
+    border-radius: 5px 5px 0 0;
+    border-bottom-color: transparent;
+    background-color: var(--shell-muted-bg);
+  }
+  .ui-shell-nav-section:focus-visible {
+    outline: none;
+    box-shadow:
+      0 0 0 2px var(--company-primary),
+      0 0 0 4px var(--shell-sidebar-bg);
+  }
+
+  .ui-shell-nav-group {
+    overflow: hidden;
+    border-radius: 5px;
+    transition: box-shadow 0.15s ease;
+  }
+  .ui-shell-nav-group--open {
+    box-shadow: 0 0 0 1px var(--shell-border-subtle);
+  }
+  .ui-shell-nav-group-panel {
+    overflow: hidden;
+    border: 1px solid var(--shell-border-subtle);
+    border-top: 0;
+    border-radius: 0 0 5px 5px;
+    background-color: var(--shell-muted-bg);
+  }
+
+  /** Sidebar: shadcn-Nav-Links immer in Lesetextfarbe (nicht muted/foreground-Mix) */
+  aside nav a.group\/button,
+  aside nav button.group\/button {
+    color: var(--shell-text-primary);
+  }
+  aside nav a.group\/button:hover,
+  aside nav button.group\/button:hover {
+    color: var(--shell-text-primary);
+  }
+
+  /**
+   * Sidebar-Menü-Links: globale `a { color: --theme-link }` überschreiben,
+   * damit Nav-Einträge (z. B. „Automationen“) im Dark Mode hell und neutral bleiben.
+   */
+  [data-sidebar="menu-button"],
+  [data-sidebar="menu-sub-button"] {
+    color: var(--sidebar-foreground);
+    font-weight: 400;
+    text-decoration: none;
+  }
+  [data-sidebar="menu-button"]:hover,
+  [data-sidebar="menu-sub-button"]:hover,
+  [data-sidebar="menu-button"][data-active],
+  [data-sidebar="menu-sub-button"][data-active] {
+    color: var(--sidebar-accent-foreground);
+    text-decoration: none;
+  }
+
+  /**
+   * Dropdown-Menü: globale Linkfarbe + fehlendes data-highlighted (Base UI)
+   * — Einträge wie „Einstellungen“ lesbar auf bg-popover.
+   */
+  [data-slot="dropdown-menu-content"] [data-slot="dropdown-menu-item"],
+  [data-slot="dropdown-menu-content"] a[role="menuitem"] {
+    color: var(--popover-foreground);
+    font-weight: 400;
+    text-decoration: none;
+  }
+  [data-slot="dropdown-menu-content"] [data-slot="dropdown-menu-item"][data-highlighted],
+  [data-slot="dropdown-menu-content"] a[role="menuitem"][data-highlighted] {
+    background-color: var(--accent);
+    color: var(--accent-foreground);
+    text-decoration: none;
+  }
+  [data-slot="dropdown-menu-content"] [data-slot="dropdown-menu-item"][data-variant="destructive"] {
+    color: var(--destructive);
+  }
+  [data-slot="dropdown-menu-content"]
+    [data-slot="dropdown-menu-item"][data-variant="destructive"][data-highlighted] {
+    background-color: color-mix(in srgb, var(--destructive) 12%, var(--popover));
+    color: var(--destructive);
+  }
+
+  /** Vertical Tree (Hub-Navigation): shadcn-Buttons, Lesetextfarbe */
+  nav[aria-label="Bereichs-Navigation"] [data-slot="button"] {
+    color: var(--shell-text-primary);
+  }
+
+  /** TopBar: kompakte Icon-Buttons (Secondary-Look, vert-tab-Rand) */
+  .ui-shell-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 2.125rem;
+    width: 2.125rem;
+    border-radius: 5px;
+    border: 1px solid var(--shell-border-subtle);
+    background-color: var(--shell-muted-bg);
+    padding: 0.375rem;
+    color: var(--shell-text-muted);
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      color 0.15s ease;
+  }
+  .ui-shell-icon-btn:hover {
+    border-color: var(--shell-border-strong);
+    background-color: var(--shell-nav-hover-bg);
+    color: var(--shell-text-primary);
+  }
+  .ui-shell-icon-btn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--company-primary);
+  }
+
+  .ui-section-accent {
+    border-width: 2px;
+    border-color: color-mix(in srgb, var(--company-primary) 20%, var(--shell-border-subtle));
+  }
+  .ui-panel {
+    border-radius: 5px;
+    border: 1px solid var(--shell-border-subtle);
+    background-color: var(--shell-card-bg);
+  }
+
+  /**
+   * Callout-/Strang-Panels — ersetzt border-slate-200 bg-slate-50/80 dark:bg-slate-900/40
+   * und farbige Pastell-Flächen; Light + Dark aus Shell-Tokens.
+   */
+  .ui-callout {
+    border-radius: 5px;
+    border-width: 1px;
+    padding: 0.75rem 1rem;
+    color: var(--shell-text-secondary);
+  }
+  .ui-callout-neutral {
+    border-color: var(--shell-border-subtle);
+    background-color: color-mix(in srgb, var(--shell-muted-bg) 82%, var(--shell-card-bg));
+  }
+  .ui-callout-brand {
+    border-color: var(--theme-brand-callout-border);
+    background-color: var(--theme-brand-callout-bg);
+  }
+  .ui-callout-emerald {
+    border-color: color-mix(in srgb, #22c55e 24%, var(--shell-border-subtle));
+    background-color: color-mix(in srgb, #22c55e 8%, var(--shell-muted-bg));
+  }
+  .ui-callout-amber {
+    border-color: color-mix(in srgb, #f59e0b 24%, var(--shell-border-subtle));
+    background-color: color-mix(in srgb, #f59e0b 8%, var(--shell-muted-bg));
+  }
+  .ui-callout-teal {
+    border-color: color-mix(in srgb, #14b8a6 24%, var(--shell-border-subtle));
+    background-color: color-mix(in srgb, #14b8a6 8%, var(--shell-muted-bg));
+  }
+  .ui-callout-indigo {
+    border-color: color-mix(in srgb, #6366f1 22%, var(--shell-border-subtle));
+    background-color: color-mix(in srgb, #6366f1 7%, var(--shell-muted-bg));
+  }
+  .ui-callout-dashed {
+    border-style: dashed;
+  }
+  .ui-callout-inset {
+    border-radius: 5px;
+    border: 1px solid var(--shell-border-subtle);
+    background-color: color-mix(in srgb, var(--shell-muted-bg) 88%, var(--shell-card-bg));
+    padding: 0.5rem 0.75rem;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    color: var(--shell-text-secondary);
+  }
+  .ui-panel-header {
+    border-bottom: 1px solid var(--shell-border-subtle);
+    background-color: color-mix(in srgb, var(--shell-muted-bg) 90%, var(--shell-card-bg));
+    padding: 0.75rem 1rem;
+  }
+  .ui-strand-section {
+    border-radius: 5px;
+    border: 1px solid var(--shell-border-subtle);
+    padding: 1rem 1.25rem;
+    background-color: color-mix(in srgb, var(--shell-muted-bg) 72%, var(--shell-card-bg));
+  }
+  .ui-strand-section--emerald {
+    border-color: color-mix(in srgb, #22c55e 28%, var(--shell-border-subtle));
+  }
+  .ui-strand-section--amber {
+    border-color: color-mix(in srgb, #f59e0b 28%, var(--shell-border-subtle));
+  }
+  .ui-strand-section-header {
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--shell-border-subtle);
+    padding-bottom: 0.75rem;
+  }
+  .ui-strand-badge {
+    border-radius: 9999px;
+    border: 1px solid var(--shell-border-subtle);
+    background-color: var(--shell-card-bg);
+    padding: 0.125rem 0.625rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--shell-text-secondary);
+  }
+
+  .ui-thead {
+    background-color: var(--shell-muted-bg);
+    color: var(--shell-text-secondary);
+  }
+  .ui-row-hover {
+    transition: background-color 0.12s ease;
+  }
+  .ui-row-hover:hover {
+    background-color: var(--shell-nav-hover-bg);
+  }
+
+  /** Platzhalter / Hinweis-Flächen – eigene Surface gegenüber Main */
+  .ui-surface-muted {
+    border-radius: 5px;
+    border: 1px solid var(--shell-border-subtle);
+    background-color: var(--shell-muted-bg);
+  }
+
+  /**
+   * Dark: Hinweis-Container etwas heller + klarere Kante (Polish-Pass)
+   * Light: unverändert über --shell-muted-bg
+   */
+  html.dark .ui-surface-muted {
+    background-color: var(--shell-hint-surface-bg);
+    border-color: var(--shell-border-strong);
+  }
+
+  /* ----------------------------------------------------------------
+     Typografie-Utilities (Stufen statt verstreuter text-gray-* Klassen)
+     Ziel: zentrale Anlaufstelle für Heading-/Body-Text-Farben.
+     Wird vom Theme-Mismatch-Audit 2026-06-23 referenziert.
+     ---------------------------------------------------------------- */
+  .ui-heading {
+    color: var(--shell-text-primary);
+    font-weight: 600;
+  }
+  .ui-text-strong {
+    color: var(--shell-text-primary);
+  }
+  .ui-text-secondary {
+    color: var(--shell-text-secondary);
+  }
+  .ui-text-muted {
+    color: var(--shell-text-muted);
+  }
+  .ui-text-faint {
+    color: var(--shell-text-muted);
+    font-size: 0.75rem;
+    line-height: 1rem;
+  }
+
+  /* ----------------------------------------------------------------
+     KPI-/Stat-Karten (kompakte Werte-Kacheln, z. B. Forecast-Summen)
+     ---------------------------------------------------------------- */
+  .ui-stat-card {
+    container-type: inline-size;
+    min-width: 0;
+    border-radius: 5px;
+    border: 1px solid var(--shell-border-subtle);
+    background-color: var(--shell-card-bg);
+    padding: 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+  /* Dark: echtes Dark – Fläche/Border/Text aus Tokens */
+  .ui-stat-card-label {
+    font-size: 0.75rem;
+    line-height: 1.125rem;
+    color: var(--shell-text-muted);
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .ui-stat-card-value {
+    max-width: 100%;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25rem;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  @media (max-width: 767px) {
+    .ui-card,
+    .ui-section,
+    .ui-section-muted,
+    .ui-stat-card,
+    .ui-panel {
+      border-radius: 5px;
+      box-shadow: none;
+    }
+
+    .kanban-board-scroll {
+      overflow-x: hidden;
+    }
+  }
+
+  /* Kanban-Boards (CRM-Pipeline, Aufgaben) — kräftigere horizontale Scrollbar für Maus-Nutzer. */
+  .kanban-board-scroll {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: auto;
+    scrollbar-color: var(--shell-scrollbar-thumb-hover) color-mix(in srgb, var(--shell-muted-bg) 70%, transparent);
+    scrollbar-gutter: stable;
+  }
+  .kanban-board-scroll::-webkit-scrollbar {
+    height: 12px;
+  }
+  .kanban-board-scroll::-webkit-scrollbar-track {
+    background-color: color-mix(in srgb, var(--shell-muted-bg) 70%, transparent);
+    border-radius: 9999px;
+  }
+  .kanban-board-scroll::-webkit-scrollbar-thumb {
+    background-color: var(--shell-scrollbar-thumb-hover);
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  .kanban-board-scroll::-webkit-scrollbar-thumb:hover {
+    background-color: color-mix(in srgb, var(--shell-text-muted) 55%, transparent);
+  }
+
+  /* ----------------------------------------------------------------
+     Tabellen-Schicht (zentral statt verstreuter border-gray-* / text-gray-*)
+     ui-thead existiert bereits — ergänzt um Zeilen-Trenner.
+     ---------------------------------------------------------------- */
+  .ui-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.875rem;
+  }
+  .ui-table-head-row {
+    border-bottom: 1px solid var(--shell-border-subtle);
+    font-size: 0.75rem;
+    line-height: 1rem;
+    color: var(--shell-text-muted);
+  }
+  .ui-table-head-row > th {
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+    padding-right: 0.75rem;
+    font-weight: 500;
+  }
+  .ui-table-row-divider {
+    border-bottom: 1px solid var(--shell-border-subtle);
+  }
+  .ui-table-row-divider > td {
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+    padding-right: 0.75rem;
+    color: var(--shell-text-secondary);
+    vertical-align: top;
+  }
+
+  /* ----------------------------------------------------------------
+     Kompakte Form-Inputs (für Inline-Filterleisten, Datepicker, Selects)
+     ui-input ist die "große" Variante (h-10); diese hier ist h-8 für Filter.
+     ---------------------------------------------------------------- */
+  .ui-input-compact {
+    box-sizing: border-box;
+    height: 2rem;
+    border-radius: 5px;
+    border: 1px solid var(--shell-border-strong);
+    background-color: var(--shell-card-bg);
+    padding: 0 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    color: var(--shell-text-primary);
+  }
+  /* Dark: echtes Dark – Fläche/Border/Text aus Tokens */
+  .ui-input-compact:focus {
+    outline: none;
+    border-color: var(--theme-brand-primary);
+    box-shadow: 0 0 0 2px var(--theme-focus-ring);
+  }
+
+  /* ----------------------------------------------------------------
+     Semantische Hint-Panels (kompakt, text-xs) — eine Stufe leichter
+     als ui-alert-*. Vermeidet wiederholte border-XXX-200/80 bg-XXX-50/80
+     dark:border-XXX-900/50 dark:bg-XXX-950/30 Muster auf vielen Seiten.
+     ---------------------------------------------------------------- */
+  .ui-hint {
+    border-radius: 5px;
+    border-width: 1px;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.75rem;
+    line-height: 1rem;
+  }
+  .ui-hint-info {
+    border-color: var(--theme-card-accent-border);
+    background-color: color-mix(in srgb, var(--theme-brand-primary) 6%, var(--shell-card-bg));
+    color: var(--shell-text-secondary);
+  }
+  .ui-hint-success {
+    border-color: #bbf7d0;
+    background-color: #f0fdf4;
+    color: #052e16;
+  }
+  .ui-hint-warning {
+    border-color: #fde68a;
+    background-color: #fffbeb;
+    color: #451a03;
+  }
+  .ui-hint-error {
+    border-color: #fecaca;
+    background-color: #fef2f2;
+    color: #450a0a;
+  }
+  .ui-hint-neutral {
+    border-color: var(--shell-border-subtle);
+    background-color: var(--shell-muted-bg);
+    color: var(--shell-text-primary);
+  }
+  .ui-hint-accent {
+    border-color: #99f6e4;
+    background-color: #f0fdfa;
+    color: #042f2e;
+  }
+
+  /**
+   * Dark: semantische Hints auf dunkler Shell-Karte — gedämpfte Tönung statt
+   * heller Pastell-Flächen; Text eine Stufe zurück (nicht amber/emerald-100).
+   */
+  html.dark .ui-hint-success {
+    border-color: color-mix(in srgb, #22c55e 32%, var(--shell-border-subtle));
+    background-color: color-mix(in srgb, #22c55e 9%, var(--shell-muted-bg));
+    color: #6ee7b7;
+  }
+  html.dark .ui-hint-warning {
+    border-color: color-mix(in srgb, #f59e0b 32%, var(--shell-border-subtle));
+    background-color: color-mix(in srgb, #f59e0b 9%, var(--shell-muted-bg));
+    color: #fbbf24;
+  }
+  html.dark .ui-hint-error {
+    border-color: color-mix(in srgb, #ef4444 32%, var(--shell-border-subtle));
+    background-color: color-mix(in srgb, #ef4444 9%, var(--shell-muted-bg));
+    color: #f87171;
+  }
+  html.dark .ui-hint-accent {
+    border-color: color-mix(in srgb, #14b8a6 32%, var(--shell-border-subtle));
+    background-color: color-mix(in srgb, #14b8a6 9%, var(--shell-muted-bg));
+    color: #2dd4bf;
+  }
+  html.dark :is(.ui-hint-success, .ui-hint-warning, .ui-hint-error, .ui-hint-accent) .ui-text-muted {
+    color: color-mix(in srgb, currentColor 50%, var(--shell-text-muted)) !important;
+  }
+  html.dark
+    :is(.ui-hint-success, .ui-hint-warning, .ui-hint-error, .ui-hint-accent)
+    :where([class*="dark:text-emerald-"], [class*="dark:text-amber-"], [class*="dark:text-teal-"], [class*="dark:text-indigo-"], [class*="dark:text-red-"]) {
+    color: inherit !important;
+  }
+}
+
+/* Body default text */
+html:not(.dark) html, html:not(.dark) body { color: #111827; }
+
+/* Common muted text utilities used for headings/labels */
+html:not(.dark) .text-gray-400 { color: #374151 !important; }
+html:not(.dark) .text-gray-500 { color: #1f2937 !important; }
+html:not(.dark) .text-gray-600 { color: #111827 !important; }
+html:not(.dark) .text-gray-700 { color: #111827 !important; }
+
+html:not(.dark) .text-slate-400 { color: #374151 !important; }
+html:not(.dark) .text-slate-500 { color: #1f2937 !important; }
+html:not(.dark) .text-slate-600 { color: #111827 !important; }
+
+html:not(.dark) .text-zinc-400 { color: #374151 !important; }
+html:not(.dark) .text-zinc-500 { color: #1f2937 !important; }
+html:not(.dark) .text-neutral-400 { color: #374151 !important; }
+html:not(.dark) .text-neutral-500 { color: #1f2937 !important; }
+
+button:disabled {
+  opacity: 0.6 !important;
+}
+
+/* Kanonische Trigger/Buttons auf Installer- und Topbar-Flächen: Textfarbe erzwingen (außer dunklem Primär-CTA) */
+.ui-installer-surface [data-slot="combobox-trigger"],
+.ui-installer-surface [data-slot="select-trigger"],
+.ui-installer-surface .ui-combobox-trigger,
+.ui-locale-switcher-trigger,
+.ui-topbar-select-trigger,
+.ui-installer-surface [data-slot="button"]:not(.installer-primary-solid),
+.ui-installer-surface
+  :where(button, a).bg-card:not(.installer-primary-solid),
+.ui-installer-surface
+  :where(button, a).text-card-foreground:not(.installer-primary-solid) {
+  color: var(--shell-text-primary) !important;
+}
+.ui-installer-surface .ui-locale-switcher-trigger,
+.ui-installer-surface .ui-topbar-select-trigger {
+  background-color: var(--shell-card-bg) !important;
+  border-color: var(--shell-border-strong) !important;
+}
+.ui-installer-surface .ui-locale-switcher-trigger:hover,
+.ui-installer-surface .ui-locale-switcher-trigger[aria-expanded="true"],
+.ui-installer-surface .ui-topbar-select-trigger:hover,
+.ui-installer-surface .ui-topbar-select-trigger[aria-expanded="true"] {
+  background-color: var(--shell-muted-bg) !important;
+  color: var(--shell-text-primary) !important;
+}
+.ui-installer-surface [data-slot="combobox-trigger"] svg.text-muted-foreground,
+.ui-installer-surface [data-slot="select-trigger"] svg.text-muted-foreground,
+.ui-topbar-select-trigger svg.text-muted-foreground {
+  color: var(--shell-text-muted) !important;
+}
+
+/* Borders/dividers that look “washed out” on gray-50 */
+html:not(.dark) .border-gray-200 { border-color: #e5e5e5 !important; }
+html:not(.dark) .border-gray-300 { border-color: #d4d4d4 !important; }
+html:not(.dark) .bg-gray-50 { background-color: #fafafa !important; }
+html:not(.dark) .bg-slate-50 { background-color: #fafafa !important; }
+html:not(.dark) .bg-slate-100 { background-color: #f5f5f5 !important; }
+
+/* --- Dark-Mode-Lesbarkeitsschicht (Übergang, wird in Phase 5 entfernt) ---
+   Viele Seiten setzen rohe `text-gray-*`/`text-slate-*` OHNE `dark:`-Variante,
+   da Karten früher im Dark Mode zwangsweise weiß waren. Mit „echtem Dark"
+   (Karten dunkel über --shell-card-bg) würde dunkler Text unlesbar.
+   Diese Schicht hellt die gängigen Body-/Heading-Graustufen im Dark Mode auf,
+   bis die Seiten in Phase 4 auf `ui-text-*` migriert sind.
+   Hinweis: Alerts/Hints haben eigene helle Flächen → eigene Farbregeln, daher
+   hier bewusst NUR die neutralen Graustufen.
+*/
+html.dark .text-gray-900,
+html.dark .text-gray-800,
+html.dark .text-gray-700,
+html.dark .text-gray-600,
+html.dark .text-slate-900,
+html.dark .text-slate-800,
+html.dark .text-slate-700,
+html.dark .text-slate-600,
+html.dark .text-zinc-800,
+html.dark .text-zinc-700,
+html.dark .text-neutral-800,
+html.dark .text-neutral-700 {
+  color: var(--shell-text-primary) !important;
+}
+html.dark .text-gray-500,
+html.dark .text-gray-400,
+html.dark .text-slate-500,
+html.dark .text-slate-400,
+html.dark .text-zinc-500,
+html.dark .text-zinc-400,
+html.dark .text-neutral-500,
+html.dark .text-neutral-400 {
+  color: var(--shell-text-muted) !important;
+}
+
+/* Dark: shadcn-Buttons – Kanten und Flächen etwas kräftiger für besseren Kontrast */
+html.dark [data-slot="button"].bg-primary {
+  border: 1px solid var(--vert-tab-active-border);
+}
+html.dark [data-slot="button"].border-border {
+  border-color: var(--shell-border-strong);
+}
+html.dark [data-slot="button"].text-card-foreground:not([data-close-button]):not([data-back-button]),
+html.dark :where(button, a).text-card-foreground:not([data-close-button]):not([data-back-button]),
+html.dark [data-slot="button"].text-secondary-foreground:not([data-close-button]):not([data-back-button]),
+html.dark :where(button, a).text-secondary-foreground:not([data-close-button]):not([data-back-button]),
+html.dark [data-slot="button"].text-foreground:not([data-close-button]):not([data-back-button]),
+html.dark :where(button, a).text-foreground:not([data-close-button]):not([data-back-button]) {
+  color: var(--shell-text-primary) !important;
+}
+
+/* Close-/Back-Button: Shell-Kontrast nach generischen Dark-Button-Overrides sichern */
+html.dark [data-slot="button"][data-close-button],
+html.dark [data-slot="button"][data-back-button] {
+  border-color: var(--shell-border-strong) !important;
+  background-color: var(--shell-muted-bg) !important;
+  color: var(--shell-text-secondary) !important;
+}
+html.dark [data-slot="button"][data-close-button]:hover:not(:disabled),
+html.dark [data-slot="button"][data-back-button]:hover:not(:disabled) {
+  background-color: var(--shell-nav-hover-bg) !important;
+  color: var(--shell-text-primary) !important;
+}
+
+/* Placeholders */
+html:not(.dark) input::placeholder,
+html:not(.dark) textarea::placeholder {
+  color: #4b5563 !important;
+  opacity: 1 !important;
+}
+
+/* Support documentation viewer (/support/docs) */
+.support-docs-markdown {
+  line-height: 1.65;
+  font-size: 0.9375rem;
+  color: var(--shell-text-primary);
+}
+
+.support-docs-markdown h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin: 0 0 1rem;
+}
+
+.support-docs-markdown h2 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin: 2rem 0 0.75rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--shell-border-subtle);
+  scroll-margin-top: 1rem;
+}
+
+.support-docs-markdown h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin: 1.5rem 0 0.5rem;
+}
+
+.support-docs-markdown p {
+  margin: 0.75rem 0;
+}
+
+.support-docs-markdown ul,
+.support-docs-markdown ol {
+  margin: 0.75rem 0;
+  padding-left: 1.5rem;
+}
+
+.support-docs-markdown li {
+  margin: 0.35rem 0;
+}
+
+.support-docs-markdown blockquote {
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid color-mix(in srgb, var(--company-primary) 45%, transparent);
+  border-radius: 0 5px 5px 0;
+  background: var(--shell-muted-bg);
+  color: var(--shell-text-secondary);
+}
+
+.support-docs-table-wrap {
+  overflow-x: auto;
+  margin: 1rem 0 1.25rem;
+  border-radius: 5px;
+  border: 1px solid var(--shell-border-subtle);
+}
+
+.support-docs-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.support-docs-table th,
+.support-docs-table td {
+  padding: 0.625rem 0.875rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--shell-border-subtle);
+}
+
+.support-docs-table th {
+  font-weight: 600;
+  background: var(--shell-muted-bg);
+  white-space: nowrap;
+}
+
+.support-docs-table td:first-child {
+  font-weight: 500;
+}
+
+.support-docs-table td:nth-child(2) {
+  color: var(--shell-text-secondary);
+  line-height: 1.5;
+}
+
+.support-docs-table:has(thead tr th:nth-child(3):last-child) th:nth-child(1),
+.support-docs-table:has(thead tr th:nth-child(3):last-child) td:nth-child(1) {
+  width: 20%;
+}
+
+.support-docs-table:has(thead tr th:nth-child(3):last-child) th:nth-child(2),
+.support-docs-table:has(thead tr th:nth-child(3):last-child) td:nth-child(2) {
+  width: 52%;
+}
+
+.support-docs-table:has(thead tr th:nth-child(3):last-child) th:nth-child(3),
+.support-docs-table:has(thead tr th:nth-child(3):last-child) td:nth-child(3) {
+  width: 28%;
+  white-space: normal;
+}
+
+.support-docs-table:has(thead tr th:nth-child(2):last-child) th:nth-child(1),
+.support-docs-table:has(thead tr th:nth-child(2):last-child) td:nth-child(1) {
+  width: 34%;
+}
+
+.support-docs-table:has(thead tr th:nth-child(2):last-child) th:nth-child(2),
+.support-docs-table:has(thead tr th:nth-child(2):last-child) td:nth-child(2) {
+  width: 66%;
+}
+
+.support-docs-table td:last-child {
+  white-space: nowrap;
+}
+
+.support-docs-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.support-docs-table tbody tr:hover td {
+  background: var(--shell-muted-bg);
+}
+
+.support-docs-table tbody tr.support-docs-table-row--link {
+  cursor: pointer;
+}
+
+.support-docs-table tbody tr.support-docs-table-row--link:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--company-primary) 55%, transparent);
+  outline-offset: -2px;
+}
+
+.support-docs-table tbody tr.support-docs-table-row--active td {
+  background: color-mix(in srgb, var(--company-primary) 8%, var(--shell-main-bg));
+}
+
+/* Doc article side panel — title lives in panel header */
+.support-docs-article-panel .support-docs-markdown > h1:first-child {
+  display: none;
+}
+
+.support-docs-article-panel .support-docs-markdown > p:first-of-type {
+  margin-top: 0;
+  padding: 0.75rem 1rem;
+  border-radius: 5px;
+  border: 1px solid var(--shell-border-subtle);
+  background: color-mix(in srgb, var(--shell-muted-bg) 65%, var(--shell-card-bg));
+  color: var(--shell-text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.support-docs-article-panel .support-docs-markdown ol {
+  margin-top: 0.5rem;
+  padding-left: 1.25rem;
+}
+
+.support-docs-article-panel .support-docs-markdown ol > li {
+  margin: 0;
+  padding: 0.75rem 0 0.75rem 0.25rem;
+  border-bottom: 1px solid var(--shell-border-subtle);
+}
+
+.support-docs-article-panel .support-docs-markdown ol > li:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+/* „Siehe auch“ / cross-links section */
+.support-docs-markdown h2:last-of-type {
+  margin-top: 2rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--shell-text-secondary);
+  border-bottom-color: var(--shell-border-subtle);
+}
+
+.support-docs-markdown h2:last-of-type + ul {
+  list-style: none;
+  padding-left: 0;
+  margin-top: 0.5rem;
+}
+
+.support-docs-markdown h2:last-of-type + ul > li {
+  margin: 0;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--shell-border-subtle);
+}
+
+.support-docs-markdown h2:last-of-type + ul > li:last-child {
+  border-bottom: none;
+}
+
+@media (max-width: 640px) {
+  .support-docs-table {
+    min-width: 0;
+  }
+
+  .support-docs-table-wrap {
+    margin-left: -0.25rem;
+    margin-right: -0.25rem;
+    border-radius: 5px;
+  }
+
+  .support-docs-article-panel {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .support-docs-markdown {
+    font-size: 0.875rem;
+  }
+}
+
+/**
+ * Notizen-Editor (Task 12, Review-Runde 1): TipTap gibt HTML aus, das ohne
+ * eigene Regeln nicht wie Rich Text aussieht. `@tailwindcss/typography` ist
+ * in diesem Projekt nicht installiert (siehe package.json) -- die zuvor
+ * verwendete Klasse ".prose" hatte deshalb, trotz aktivem Tailwind-Preflight,
+ * ueberhaupt keine Wirkung: Ueberschriften erschienen in Fliesstextgroesse,
+ * Listen ohne Aufzaehlungszeichen, Zitate ohne Einrueckung. Statt einer
+ * zusaetzlichen Abhaengigkeit fuer eine einzige Stelle: dieselbe, im Projekt
+ * bereits etablierte Loesung wie `.support-docs-markdown` oben -- handgeschrie-
+ * bene, auf die Design-Tokens gestuetzte Regeln, scoped auf eine eigene
+ * Klasse. Nur Design-Tokens (shell, theme, company), keine Festfarben.
+ * Dark Mode kommt damit ohne Zusatzaufwand mit (html.dark ueberschreibt diese
+ * Tokens weiter oben in dieser Datei).
+ */
+.notes-editor-content {
+  line-height: 1.6;
+  font-size: 0.875rem;
+  color: var(--shell-text-primary);
+}
+
+.notes-editor-content .tiptap,
+.notes-editor-content .notes-editor-surface {
+  min-height: 240px;
+  padding: 0.875rem 1rem;
+  cursor: text;
+}
+
+.notes-editor-content .tiptap p.is-editor-empty:first-child::before,
+.notes-editor-content .notes-editor-surface p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  color: var(--shell-text-secondary);
+  opacity: 0.7;
+}
+
+.notes-editor-content h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 1rem 0 0.5rem;
+}
+
+.notes-editor-content h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 1rem 0 0.5rem;
+}
+
+.notes-editor-content h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin: 0.75rem 0 0.4rem;
+}
+
+/* h4-h6: StarterKit's Heading-Erweiterung aktiviert standardmaessig alle
+   sechs Ebenen (levels: [1,2,3,4,5,6], siehe
+   node_modules/@tiptap/extension-heading), notesEditorExtensions() in
+   editor-extensions.ts schraenkt das nicht ein -- ueber die Tastenkuerzel
+   Mod-Alt-4/5/6 (oder "#### "/"##### "/"###### ") aus dem Editor heraus
+   erreichbar. Ohne eigene Regeln fielen sie unter Preflight auf
+   Fliesstextgroesse zurueck (Review-Runde 2, Important). */
+.notes-editor-content h4 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin: 0.6rem 0 0.35rem;
+}
+
+.notes-editor-content h5 {
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin: 0.5rem 0 0.3rem;
+}
+
+.notes-editor-content h6 {
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--shell-text-secondary);
+  margin: 0.5rem 0 0.3rem;
+}
+
+.notes-editor-content p {
+  margin: 0.5rem 0;
+}
+
+.notes-editor-content ul,
+.notes-editor-content ol {
+  margin: 0.5rem 0;
+  padding-left: 1.5rem;
+}
+
+.notes-editor-content ul {
+  list-style: disc;
+}
+
+.notes-editor-content ol {
+  list-style: decimal;
+}
+
+.notes-editor-content li {
+  margin: 0.2rem 0;
+}
+
+.notes-editor-content blockquote {
+  margin: 0.75rem 0;
+  padding: 0.5rem 1rem;
+  border-left: 4px solid color-mix(in srgb, var(--company-primary) 45%, transparent);
+  border-radius: 0 5px 5px 0;
+  background: var(--shell-muted-bg);
+  color: var(--shell-text-secondary);
+}
+
+.notes-editor-content code {
+  padding: 0.1rem 0.3rem;
+  border-radius: 5px;
+  background: var(--shell-muted-bg);
+  font-size: 0.85em;
+}
+
+.notes-editor-content pre {
+  margin: 0.75rem 0;
+  padding: 0.75rem 1rem;
+  border-radius: 5px;
+  background: var(--shell-muted-bg);
+  overflow-x: auto;
+}
+
+.notes-editor-content pre code {
+  padding: 0;
+  background: none;
+}
+
+.notes-editor-content a {
+  color: var(--theme-inline-link);
+  text-decoration: underline;
+}
+
+.notes-editor-content a:hover {
+  color: var(--theme-inline-link-hover);
+}
+
+.notes-editor-content img {
+  max-width: 100%;
+  border-radius: 5px;
+}
+
+.notes-editor-content strong {
+  font-weight: 600;
+}
+
+/* TaskList/TaskItem (@tiptap/extension-list): <ul data-type="taskList"><li
+   data-type="taskItem"><label><input type="checkbox"><span></span></label>
+   <div>Inhalt</div></li></ul> -- eigenes Layout statt Aufzaehlungszeichen. */
+.notes-editor-content ul[data-type="taskList"] {
+  list-style: none;
+  padding-left: 0;
+}
+
+.notes-editor-content ul[data-type="taskList"] li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.notes-editor-content ul[data-type="taskList"] li > label {
+  margin-top: 0.2rem;
+  user-select: none;
+}
+
+.notes-editor-content ul[data-type="taskList"] li > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.notes-editor-content table {
+  border-collapse: collapse;
+  margin: 0.75rem 0;
+  width: 100%;
+}
+
+.notes-editor-content th,
+.notes-editor-content td {
+  border: 1px solid var(--shell-border-subtle);
+  padding: 0.4rem 0.6rem;
+  text-align: left;
+}
+
+.notes-editor-content th {
+  background: var(--shell-muted-bg);
+  font-weight: 600;
+}
+
+/* Abgehakte Aufgaben in ABGELEITETEM HTML (Vorschauen, Altbestand-Ansicht).
+   Der BlockSuite-Editor zeichnet seine eigenen Kontrollkästchen; hier geht es
+   nur um das serverseitig erzeugte Markup
+   <li data-type="taskItem" data-checked="…">, das kein <input> enthält. */
+.notes-editor-content li[data-type="taskItem"]::before {
+  content: "☐";
+  flex: none;
+  color: var(--shell-text-secondary);
+}
+
+.notes-editor-content li[data-type="taskItem"][data-checked="true"]::before {
+  content: "☑";
+}
+
+.notes-editor-content li[data-type="taskItem"][data-checked="true"] {
+  color: var(--shell-text-secondary);
+  text-decoration: line-through;
+}
+
+/*
+ * BlockSuite-Page-Editor (Notizen).
+ *
+ * BlockSuite bringt sein eigenes Design über --affine-*-Variablen aus
+ * @toeverything/theme mit. Statt dessen Stylesheet zu überschreiben (Web
+ * Components, teils Shadow DOM -- ein aussichtsloses Rennen), werden hier nur
+ * die Variablen auf die Simplave-Tokens gelegt: dieselbe Vorgehensweise wie
+ * beim GenOffice-Editor. Dark Mode kommt dadurch ohne Zusatzaufwand mit, weil
+ * html.dark die --shell-*-Tokens weiter oben in dieser Datei bereits
+ * umdefiniert.
+ */
+.blocksuite-note-editor {
+  --affine-font-family: inherit;
+  --affine-font-sans-family: inherit;
+
+  --affine-background-primary-color: var(--shell-card-bg);
+  --affine-background-secondary-color: var(--shell-muted-bg);
+  --affine-background-tertiary-color: var(--shell-muted-bg);
+  --affine-background-overlay-panel-color: var(--color-surface);
+  --affine-white: var(--shell-card-bg);
+
+  --affine-text-primary-color: var(--shell-text-primary);
+  --affine-text-secondary-color: var(--shell-text-secondary);
+  --affine-text-disable-color: var(--shell-text-secondary);
+  --affine-placeholder-color: var(--shell-text-secondary);
+  --affine-icon-color: var(--shell-text-secondary);
+
+  --affine-border-color: var(--shell-border-subtle);
+  --affine-divider-color: var(--shell-border-subtle);
+
+  --affine-primary-color: var(--company-primary);
+  --affine-hover-color: var(--shell-muted-bg);
+  --affine-link-color: var(--theme-inline-link);
+
+  /* Ohne diese beiden zentriert BlockSuite eine feste, schmale Spalte --
+     im schmalen Notiz-Bereich blieben links und rechts leere Ränder. */
+  --affine-editor-width: 100%;
+  --affine-editor-side-padding: 1rem;
+
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  /* PageEditor setzt intern height:100% auf Viewport und Wurzel. Prozent
+     gegen ein nur per min-height gewachsenes Elter wird zu 0 -- die Karte
+     bleibt weiss, der Absatz ist nicht klickbar. Deshalb eine echte Hoehe. */
+  height: 100%;
+  min-height: 22rem;
+}
+
+/* Die Zeichenfläche soll die volle Höhe anbieten: ein Klick unterhalb des
+   letzten Absatzes muss den Cursor setzen, nicht ins Leere gehen. */
+/* BlockSuite setzt "Untitled" per CSS content -- die App-Sprache
+   kommt als --notes-bs-untitled vom Editor-Mount. */
+.blocksuite-note-editor .affine-database-title [data-title-empty="true"]::before {
+  content: var(--notes-bs-untitled, "Untitled") !important;
+}
+
+.blocksuite-note-editor .affine-database-title[data-title-empty="true"] > .text:first-of-type {
+  visibility: hidden;
+}
+
+.blocksuite-note-editor .blocksuite-note-editor-host,
+.blocksuite-note-editor editor-host,
+.blocksuite-note-editor page-editor,
+.blocksuite-note-editor .affine-page-viewport,
+.blocksuite-note-editor affine-page-root,
+.blocksuite-note-editor .affine-page-root-block-container {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 22rem;
+  height: 100%;
+}
+
+html.dark .blocksuite-note-editor,
+html.dark .blocksuite-note-editor [contenteditable="true"],
+html.dark .blocksuite-note-editor .affine-paragraph-block-container,
+html.dark .blocksuite-note-editor .affine-block-children-container {
+  color: var(--shell-text-primary) !important;
+  --affine-text-primary-color: var(--shell-text-primary);
+}
+
+/* Notizfläche: Pinch-Zoom übernimmt JS (PinchZoomPane), nicht der Seitenzoom. */
+@media (max-width: 767px) {
+  .blocksuite-note-editor,
+  .blocksuite-note-editor .affine-page-viewport,
+  .blocksuite-note-editor affine-page-root,
+  .blocksuite-note-editor .affine-page-root-block-container {
+    touch-action: pan-x pan-y;
+  }
+}
+
+/* Office-Workspace: Word-ähnliche Papierfläche, Shell bleibt Simplave. */
+.office-docx-host .office-docx-surface {
+  background: #fff;
+  color: #111;
+}
+
+.office-docx-host .docx-wrapper {
+  display: flex !important;
+  flex-flow: column nowrap !important;
+  align-items: center !important;
+  background: transparent !important;
+  padding: 0 !important;
+}
+
+.office-docx-host section.docx {
+  margin-inline: auto;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+}
+
+/* Mail-Lesebereich: isolierte helle Fläche für Outlook-HTML. */
+.mail-html-canvas {
+  background: #fff;
+  color: #111;
+}
+
+/*
+ * Newsletter (G2A u. a.): äußere Tabelle 100 % Breite + Hintergrund,
+ * innere ~600px-Tabelle als Kind von td[align=center].
+ * text-align:center zentriert keine Tabellen — nur margin:auto.
+ */
+.mail-html-canvas table[align="center"],
+.mail-html-canvas table[align="centre"] {
+  margin-inline: auto;
+}
+
+.mail-html-canvas td[align="center"] > table,
+.mail-html-canvas th[align="center"] > table,
+.mail-html-canvas div[align="center"] > table,
+.mail-html-canvas center > table,
+.mail-html-canvas table.wMobile {
+  margin-inline: auto;
+}
+
+.mail-html-canvas td[align="center"],
+.mail-html-canvas th[align="center"],
+.mail-html-canvas div[align="center"],
+.mail-html-canvas p[align="center"],
+.mail-html-canvas h1[align="center"],
+.mail-html-canvas h2[align="center"],
+.mail-html-canvas h3[align="center"] {
+  text-align: center;
+}
+
+.mail-html-canvas center {
+  display: block;
+  text-align: center;
+}
+
+
+/*
+ * Status (Inhaber Okt. 2026): farbiger Punkt mit weißem Icon, Text in Lesefarbe, keine Fläche.
+ * Bewusst ohne @layer, damit die Klassen Tailwind-Flächen, -Rahmen und -Abstände
+ * aus älteren Schildchen überstimmen. Töne: ok, warn, bad, info (Firmenfarbe), neutral.
+ */
+.ui-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--shell-text-primary);
+  font-family: var(--font-sans, inherit);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+}
+.ui-status::before {
+  content: "";
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background-color: var(--status-neutral);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 11px 11px;
+}
+.ui-status > svg { display: none; }
+.ui-status--ok::before { background-color: var(--status-ok); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E"); }
+.ui-status--warn::before { background-color: var(--status-warn); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E"); }
+.ui-status--bad::before { background-color: var(--status-bad); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 7v6M12 17h.01'/%3E%3C/svg%3E"); }
+.ui-status--info::before { background-color: var(--status-info); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 17v-6M12 7h.01'/%3E%3C/svg%3E"); }
+.ui-status--neutral::before { background-color: var(--status-neutral); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 12h8'/%3E%3C/svg%3E"); }

@@ -1,0 +1,20 @@
+{
+  "header": {
+    "displayName": "⚡ Simplave Trigger",
+    "description": "Démarre sur des événements Simplave (p. ex. facture impayée, paiement reçu, nouveau client)"
+  },
+  "nodeView": {
+    "event.displayName": "Événement",
+    "event.options.invoiceOverdue.displayName": "Facture impayée",
+    "event.options.paymentReceived.displayName": "Paiement reçu",
+    "event.options.customerCreated.displayName": "Nouveau client",
+    "event.options.milestoneDue.displayName": "Jalon à échéance",
+    "event.options.leaveSubmitted.displayName": "Demande de congé soumise",
+    "tenantId.displayName": "Locataire",
+    "minDaysOverdue.displayName": "Jours min. de retard",
+    "withinDays.displayName": "Délai (jours)",
+    "withinDays.description": "Jalons à échéance dans ce nombre de jours (0 = aujourd'hui/en retard uniquement)",
+    "leaveStatus.displayName": "Statut",
+    "leaveStatus.description": "Statut de la demande de congé à surveiller"
+  }
+}

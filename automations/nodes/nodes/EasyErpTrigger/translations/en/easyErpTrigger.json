@@ -1,0 +1,20 @@
+{
+  "header": {
+    "displayName": "⚡ Simplave Trigger",
+    "description": "Starts on Simplave events (e.g. overdue invoice, payment received, new customer)"
+  },
+  "nodeView": {
+    "event.displayName": "Event",
+    "event.options.invoiceOverdue.displayName": "Overdue Invoice",
+    "event.options.paymentReceived.displayName": "Payment Received",
+    "event.options.customerCreated.displayName": "New Customer",
+    "event.options.milestoneDue.displayName": "Milestone Due",
+    "event.options.leaveSubmitted.displayName": "Leave Request Submitted",
+    "tenantId.displayName": "Tenant",
+    "minDaysOverdue.displayName": "Min. Days Overdue",
+    "withinDays.displayName": "Lead Time (Days)",
+    "withinDays.description": "Milestones due within this many days (0 = only today/overdue)",
+    "leaveStatus.displayName": "Status",
+    "leaveStatus.description": "Leave request status to watch for"
+  }
+}

@@ -1,0 +1,69 @@
+/* Unter Desktop-Breite (1440px) die statische Wortmarke, darüber die Figma-Sequenz. */
+.simplave-login-lockup {
+  height: 56px;
+}
+
+.simplave-login-lockup__still {
+  display: block;
+  height: 56px;
+  width: auto;
+}
+
+.simplave-login-lockup__stage {
+  display: none;
+}
+
+@media (min-width: 1440px) {
+  /* Figma-Frame ist 1476×351, der Inhalt ragt links um 550px über die viewBox. */
+  .simplave-login-lockup {
+    position: relative;
+    width: calc((550 + 940) * 56px / 351);
+  }
+
+  .simplave-login-lockup__still {
+    display: none;
+  }
+
+  .simplave-login-lockup__stage {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: calc(550 * 56px / 351);
+    width: 1476px;
+    height: 351px;
+    transform: scale(calc(56 / 351));
+    transform-origin: top left;
+  }
+
+  /* 2FA bleibt die stehende Wortmarke, auch auf dem Desktop. */
+  .simplave-login-lockup--mfa {
+    width: auto;
+  }
+
+  .simplave-login-lockup--mfa .simplave-login-lockup__still {
+    display: block;
+  }
+
+  .simplave-login-lockup--mfa .simplave-login-lockup__stage {
+    display: none;
+  }
+}
+
+.simplave-login-lockup__stage svg {
+  display: block;
+  width: 1476px;
+  height: 351px;
+}
+
+/* Dauer bleibt in der SVG. Hier nur: zwei Sekunden das Startbild halten, einmal abspielen, Ende halten. */
+.simplave-login-lockup__stage * {
+  animation-delay: 2s !important;
+  animation-iteration-count: 1 !important;
+  animation-fill-mode: both !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .simplave-login-lockup__stage svg * {
+    animation: none !important;
+  }
+}

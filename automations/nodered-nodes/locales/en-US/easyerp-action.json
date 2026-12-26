@@ -1,0 +1,50 @@
+{
+  "easyerp-action": {
+    "label": {
+      "name": "Name",
+      "operation": "Operation",
+      "tenant": "Tenant",
+      "invoiceStatus": "Status",
+      "customerId": "Customer (ID)",
+      "invoiceId": "Invoice (ID)",
+      "minDaysOverdue": "Min. days overdue",
+      "amount": "Amount",
+      "paidDate": "Paid date",
+      "reference": "Reference",
+      "paymentStatus": "Status",
+      "search": "Search",
+      "activeOnly": "Active only",
+      "customerUpsertId": "Customer (ID, empty = new)",
+      "customerName": "Customer name",
+      "email": "Email",
+      "phone": "Phone",
+      "withinDays": "Lead time (days)",
+      "projectId": "Project (ID)",
+      "projectStatus": "Project status",
+      "note": "Note",
+      "leaveStatus": "Request status"
+    },
+    "placeholder": {
+      "tenant": "Tenant ID"
+    },
+    "op": {
+      "invoiceList": "Get invoices",
+      "invoiceGet": "Get invoice",
+      "invoiceGetOverdue": "Get overdue invoices",
+      "invoiceMarkPaid": "Record invoice payment",
+      "paymentList": "Get payments",
+      "customerList": "Search customers",
+      "customerUpsert": "Create/update customer",
+      "projectList": "Get projects",
+      "projectMilestonesDue": "Get due milestones",
+      "projectPostStatus": "Set project status",
+      "hrEmployees": "Get employees",
+      "hrLeaveRequests": "Get leave requests",
+      "dunningRun": "Run dunning",
+      "mailSend": "Send email",
+      "mailReply": "Reply to email",
+      "mailArchive": "Archive email",
+      "mailLink": "Link email"
+    }
+  }
+}

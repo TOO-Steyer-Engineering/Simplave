@@ -1,0 +1,93 @@
+<script type="text/javascript">
+  RED.nodes.registerType("easyerp-trigger", {
+    category: "Simplave",
+    color: "#bae6fd",
+    icon: "font-awesome/fa-bolt",
+    defaults: {
+      name: { value: "" },
+      event: { value: "orderCreated", required: true },
+      tenantId: { value: "" },
+      intervalSeconds: { value: 15, validate: RED.validators.number() },
+      minDaysOverdue: { value: 1 },
+      withinDays: { value: 7 },
+      leaveStatus: { value: "PENDING" },
+    },
+    inputs: 0,
+    outputs: 1,
+    paletteLabel: "Simplave Trigger",
+    label: function () {
+      return this.name || "Simplave: " + this.event;
+    },
+    oneditprepare: function () {
+      const toggleRows = () => {
+        const ev = $("#node-input-event").val();
+        $(".form-row-minDaysOverdue").toggle(ev === "invoiceOverdue");
+        $(".form-row-withinDays").toggle(ev === "milestoneDue");
+        $(".form-row-leaveStatus").toggle(ev === "leaveSubmitted");
+      };
+      $("#node-input-event").on("change", toggleRows);
+      toggleRows();
+    },
+  });
+</script>
+
+<script type="text/html" data-template-name="easyerp-trigger">
+  <div class="form-row">
+    <label for="node-input-name"><i class="fa fa-tag"></i> <span data-i18n="easyerp-trigger.label.name"></span></label>
+    <input type="text" id="node-input-name" />
+  </div>
+  <div class="form-row">
+    <label for="node-input-event"><i class="fa fa-bolt"></i> <span data-i18n="easyerp-trigger.label.event"></span></label>
+    <select id="node-input-event">
+      <option value="orderCreated" data-i18n="easyerp-trigger.event.orderCreated"></option>
+      <option value="invoicePaid" data-i18n="easyerp-trigger.event.invoicePaid"></option>
+      <option value="stockLow" data-i18n="easyerp-trigger.event.stockLow"></option>
+      <option value="crmLeadCreated" data-i18n="easyerp-trigger.event.crmLeadCreated"></option>
+      <option value="ticketClosed" data-i18n="easyerp-trigger.event.ticketClosed"></option>
+      <option value="machineReady" data-i18n="easyerp-trigger.event.machineReady"></option>
+      <option value="productionStarted" data-i18n="easyerp-trigger.event.productionStarted"></option>
+      <option value="invoiceOverdue" data-i18n="easyerp-trigger.event.invoiceOverdue"></option>
+      <option value="paymentReceived" data-i18n="easyerp-trigger.event.paymentReceived"></option>
+      <option value="customerCreated" data-i18n="easyerp-trigger.event.customerCreated"></option>
+      <option value="milestoneDue" data-i18n="easyerp-trigger.event.milestoneDue"></option>
+      <option value="leaveSubmitted" data-i18n="easyerp-trigger.event.leaveSubmitted"></option>
+      <option value="emailReceived" data-i18n="easyerp-trigger.event.emailReceived"></option>
+      <option value="emailSent" data-i18n="easyerp-trigger.event.emailSent"></option>
+      <option value="emailReplyReceived" data-i18n="easyerp-trigger.event.emailReplyReceived"></option>
+      <option value="emailLinked" data-i18n="easyerp-trigger.event.emailLinked"></option>
+      <option value="emailUnlinked" data-i18n="easyerp-trigger.event.emailUnlinked"></option>
+      <option value="unknownSender" data-i18n="easyerp-trigger.event.unknownSender"></option>
+      <option value="attachmentReceived" data-i18n="easyerp-trigger.event.attachmentReceived"></option>
+      <option value="mailboxSyncFailed" data-i18n="easyerp-trigger.event.mailboxSyncFailed"></option>
+      <option value="calendarCreated" data-i18n="easyerp-trigger.event.calendarCreated"></option>
+      <option value="calendarUpdated" data-i18n="easyerp-trigger.event.calendarUpdated"></option>
+      <option value="appointmentAccepted" data-i18n="easyerp-trigger.event.appointmentAccepted"></option>
+      <option value="appointmentDeclined" data-i18n="easyerp-trigger.event.appointmentDeclined"></option>
+    </select>
+  </div>
+  <div class="form-row">
+    <label for="node-input-tenantId"><i class="fa fa-building"></i> <span data-i18n="easyerp-trigger.label.tenant"></span></label>
+    <input type="text" id="node-input-tenantId" data-i18n="[placeholder]easyerp-trigger.placeholder.tenant" />
+  </div>
+  <div class="form-row">
+    <label for="node-input-intervalSeconds"><i class="fa fa-clock-o"></i> <span data-i18n="easyerp-trigger.label.interval"></span></label>
+    <input type="number" id="node-input-intervalSeconds" min="5" style="width: 100px" />
+  </div>
+  <div class="form-row form-row-minDaysOverdue">
+    <label for="node-input-minDaysOverdue"><i class="fa fa-calendar"></i> <span data-i18n="easyerp-trigger.label.minDaysOverdue"></span></label>
+    <input type="number" id="node-input-minDaysOverdue" min="0" style="width: 100px" />
+  </div>
+  <div class="form-row form-row-withinDays">
+    <label for="node-input-withinDays"><i class="fa fa-calendar"></i> <span data-i18n="easyerp-trigger.label.withinDays"></span></label>
+    <input type="number" id="node-input-withinDays" min="0" style="width: 100px" />
+  </div>
+  <div class="form-row form-row-leaveStatus">
+    <label for="node-input-leaveStatus"><i class="fa fa-filter"></i> <span data-i18n="easyerp-trigger.label.leaveStatus"></span></label>
+    <input type="text" id="node-input-leaveStatus" />
+  </div>
+</script>
+
+<script type="text/html" data-help-name="easyerp-trigger">
+  <p>Starts flows on Simplave events (order created, invoice paid, stock below minimum, CRM lead, ticket closed, and more).</p>
+  <p>Each message contains <code>msg.payload</code> (event data), <code>msg.topic</code> (event type) and <code>msg._easyerpRunId</code> for run logging. Complete the run at the end of the flow with the <b>Simplave Status</b> node.</p>
+</script>

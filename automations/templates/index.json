@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "description": "Vordefinierte n8n-Workflow-Vorlagen für Simplave. Alle Vorlagen laufen lokal und sind nach dem Import zunächst deaktiviert.",
+  "templates": [
+    {
+      "id": "mahnung-faellig",
+      "file": "mahnung-faellig.json",
+      "category": "finance",
+      "title": "Mahnlauf: überfällige Rechnungen",
+      "description": "Liest täglich die View automation.overdue_invoices und kann daraus Zahlungserinnerungen/Mahnungen auslösen."
+    },
+    {
+      "id": "vertragsfrist-reminder",
+      "file": "vertragsfrist-reminder.json",
+      "category": "hr",
+      "title": "Erinnerung: Vertrags- und Fristen",
+      "description": "Zeitgesteuerter Workflow als Ausgangspunkt für Vertrags-/Fristen-Erinnerungen (HR)."
+    },
+    {
+      "id": "recurring-invoice",
+      "file": "recurring-invoice.json",
+      "category": "finance",
+      "title": "Wiederkehrende Rechnungen",
+      "description": "Zeitplan-Trigger als Grundgerüst für wiederkehrende Rechnungsläufe."
+    }
+  ]
+}

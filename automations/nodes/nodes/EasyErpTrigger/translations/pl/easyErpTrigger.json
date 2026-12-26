@@ -1,0 +1,20 @@
+{
+  "header": {
+    "displayName": "⚡ Simplave Trigger",
+    "description": "Uruchamia się przy zdarzeniach Simplave (np. przeterminowana faktura, otrzymana płatność, nowy klient)"
+  },
+  "nodeView": {
+    "event.displayName": "Zdarzenie",
+    "event.options.invoiceOverdue.displayName": "Przeterminowana faktura",
+    "event.options.paymentReceived.displayName": "Otrzymana płatność",
+    "event.options.customerCreated.displayName": "Nowy klient",
+    "event.options.milestoneDue.displayName": "Zbliżający się kamień milowy",
+    "event.options.leaveSubmitted.displayName": "Złożono wniosek urlopowy",
+    "tenantId.displayName": "Organizacja",
+    "minDaysOverdue.displayName": "Min. dni przeterminowania",
+    "withinDays.displayName": "Czas wyprzedzenia (dni)",
+    "withinDays.description": "Kamienie milowe z terminem w ciągu tylu dni (0 = tylko dziś/przeterminowane)",
+    "leaveStatus.displayName": "Status",
+    "leaveStatus.description": "Status wniosku urlopowego do monitorowania"
+  }
+}

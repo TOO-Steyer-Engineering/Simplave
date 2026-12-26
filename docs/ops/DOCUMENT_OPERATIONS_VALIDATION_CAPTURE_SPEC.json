@@ -1,0 +1,21 @@
+{
+  "$schema": "document-operations-validation-capture",
+  "version": "1.0",
+  "description": "Structured capture for validation feedback",
+  "observedIssue": {
+    "id": "string",
+    "userRole": ["operator", "admin", "manager", "executive", "compliance"],
+    "workflow": "string",
+    "severity": ["high", "medium", "low"],
+    "recommendation": "string",
+    "decision": ["keep", "polish", "simplify", "optional_only", "later", "retire_from_default"]
+  },
+  "evaluationDimensions": [
+    "frequency",
+    "clarity",
+    "training_burden",
+    "perceived_value",
+    "decision_speed",
+    "feature_discoverability"
+  ]
+}

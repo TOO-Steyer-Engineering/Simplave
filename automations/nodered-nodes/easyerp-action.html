@@ -1,0 +1,218 @@
+<script type="text/javascript">
+  (function () {
+    const OPERATIONS = [
+      { v: "invoiceList", g: "invoice" },
+      { v: "invoiceGet", g: "invoice" },
+      { v: "invoiceGetOverdue", g: "invoice" },
+      { v: "invoiceMarkPaid", g: "invoice" },
+      { v: "paymentList", g: "payment" },
+      { v: "customerList", g: "customer" },
+      { v: "customerUpsert", g: "customer" },
+      { v: "projectList", g: "project" },
+      { v: "projectMilestonesDue", g: "project" },
+      { v: "projectPostStatus", g: "project" },
+      { v: "hrEmployees", g: "hr" },
+      { v: "hrLeaveRequests", g: "hr" },
+      { v: "dunningRun", g: "dunning" },
+      { v: "mailSend", g: "mail" },
+      { v: "mailReply", g: "mail" },
+      { v: "mailArchive", g: "mail" },
+      { v: "mailLink", g: "mail" },
+    ];
+    const FIELDS_BY_OP = {
+      invoiceList: ["invoiceStatus", "customerId"],
+      invoiceGet: ["invoiceId"],
+      invoiceGetOverdue: ["minDaysOverdue"],
+      invoiceMarkPaid: ["invoiceId", "amount", "paidDate", "reference"],
+      paymentList: ["paymentStatus"],
+      customerList: ["search", "activeOnly"],
+      customerUpsert: ["customerUpsertId", "name", "email", "phone"],
+      projectList: ["activeOnly"],
+      projectMilestonesDue: ["withinDays"],
+      projectPostStatus: ["projectId", "status", "note"],
+      hrEmployees: ["employeeSearch", "activeOnly"],
+      hrLeaveRequests: ["leaveStatus"],
+      dunningRun: [],
+      mailSend: [],
+      mailReply: [],
+      mailArchive: [],
+      mailLink: [],
+    };
+    const ALL_FIELDS = Array.from(new Set(Object.values(FIELDS_BY_OP).flat()));
+
+    RED.nodes.registerType("easyerp-action", {
+      category: "Simplave",
+      color: "#7dd3fc",
+      icon: "font-awesome/fa-cogs",
+      defaults: {
+        name: { value: "" },
+        operation: { value: "invoiceList", required: true },
+        tenantId: { value: "" },
+        invoiceStatus: { value: "" },
+        customerId: { value: "" },
+        invoiceId: { value: "" },
+        minDaysOverdue: { value: 0 },
+        amount: { value: 0 },
+        paidDate: { value: "" },
+        reference: { value: "" },
+        paymentStatus: { value: "succeeded" },
+        search: { value: "" },
+        activeOnly: { value: false },
+        customerUpsertId: { value: "" },
+        name_: { value: "" },
+        email: { value: "" },
+        phone: { value: "" },
+        withinDays: { value: 7 },
+        projectId: { value: "" },
+        status: { value: "ACTIVE" },
+        note: { value: "" },
+        employeeSearch: { value: "" },
+        leaveStatus: { value: "PENDING" },
+      },
+      inputs: 1,
+      outputs: 1,
+      paletteLabel: "Simplave",
+      label: function () {
+        return this.name || "Simplave: " + this.operation;
+      },
+      oneditprepare: function () {
+        const select = $("#node-input-operation");
+        const toggleRows = () => {
+          const op = select.val();
+          const visible = FIELDS_BY_OP[op] || [];
+          for (const field of ALL_FIELDS) {
+            $(".form-row-" + field).toggle(visible.includes(field));
+          }
+        };
+        select.on("change", toggleRows);
+        toggleRows();
+      },
+    });
+  })();
+</script>
+
+<script type="text/html" data-template-name="easyerp-action">
+  <div class="form-row">
+    <label for="node-input-name"><i class="fa fa-tag"></i> <span data-i18n="easyerp-action.label.name"></span></label>
+    <input type="text" id="node-input-name" />
+  </div>
+  <div class="form-row">
+    <label for="node-input-operation"><i class="fa fa-cogs"></i> <span data-i18n="easyerp-action.label.operation"></span></label>
+    <select id="node-input-operation">
+      <option value="invoiceList" data-i18n="easyerp-action.op.invoiceList"></option>
+      <option value="invoiceGet" data-i18n="easyerp-action.op.invoiceGet"></option>
+      <option value="invoiceGetOverdue" data-i18n="easyerp-action.op.invoiceGetOverdue"></option>
+      <option value="invoiceMarkPaid" data-i18n="easyerp-action.op.invoiceMarkPaid"></option>
+      <option value="paymentList" data-i18n="easyerp-action.op.paymentList"></option>
+      <option value="customerList" data-i18n="easyerp-action.op.customerList"></option>
+      <option value="customerUpsert" data-i18n="easyerp-action.op.customerUpsert"></option>
+      <option value="projectList" data-i18n="easyerp-action.op.projectList"></option>
+      <option value="projectMilestonesDue" data-i18n="easyerp-action.op.projectMilestonesDue"></option>
+      <option value="projectPostStatus" data-i18n="easyerp-action.op.projectPostStatus"></option>
+      <option value="hrEmployees" data-i18n="easyerp-action.op.hrEmployees"></option>
+      <option value="hrLeaveRequests" data-i18n="easyerp-action.op.hrLeaveRequests"></option>
+      <option value="dunningRun" data-i18n="easyerp-action.op.dunningRun"></option>
+      <option value="mailSend" data-i18n="easyerp-action.op.mailSend"></option>
+      <option value="mailReply" data-i18n="easyerp-action.op.mailReply"></option>
+      <option value="mailArchive" data-i18n="easyerp-action.op.mailArchive"></option>
+      <option value="mailLink" data-i18n="easyerp-action.op.mailLink"></option>
+    </select>
+  </div>
+  <div class="form-row">
+    <label for="node-input-tenantId"><i class="fa fa-building"></i> <span data-i18n="easyerp-action.label.tenant"></span></label>
+    <input type="text" id="node-input-tenantId" data-i18n="[placeholder]easyerp-action.placeholder.tenant" />
+  </div>
+  <div class="form-row form-row-invoiceStatus">
+    <label for="node-input-invoiceStatus"><span data-i18n="easyerp-action.label.invoiceStatus"></span></label>
+    <input type="text" id="node-input-invoiceStatus" placeholder="sent | partial | paid" />
+  </div>
+  <div class="form-row form-row-customerId">
+    <label for="node-input-customerId"><span data-i18n="easyerp-action.label.customerId"></span></label>
+    <input type="text" id="node-input-customerId" />
+  </div>
+  <div class="form-row form-row-invoiceId">
+    <label for="node-input-invoiceId"><span data-i18n="easyerp-action.label.invoiceId"></span></label>
+    <input type="text" id="node-input-invoiceId" />
+  </div>
+  <div class="form-row form-row-minDaysOverdue">
+    <label for="node-input-minDaysOverdue"><span data-i18n="easyerp-action.label.minDaysOverdue"></span></label>
+    <input type="number" id="node-input-minDaysOverdue" min="0" style="width: 100px" />
+  </div>
+  <div class="form-row form-row-amount">
+    <label for="node-input-amount"><span data-i18n="easyerp-action.label.amount"></span></label>
+    <input type="number" id="node-input-amount" step="0.01" style="width: 140px" />
+  </div>
+  <div class="form-row form-row-paidDate">
+    <label for="node-input-paidDate"><span data-i18n="easyerp-action.label.paidDate"></span></label>
+    <input type="text" id="node-input-paidDate" placeholder="YYYY-MM-DD" />
+  </div>
+  <div class="form-row form-row-reference">
+    <label for="node-input-reference"><span data-i18n="easyerp-action.label.reference"></span></label>
+    <input type="text" id="node-input-reference" />
+  </div>
+  <div class="form-row form-row-paymentStatus">
+    <label for="node-input-paymentStatus"><span data-i18n="easyerp-action.label.paymentStatus"></span></label>
+    <select id="node-input-paymentStatus">
+      <option value="succeeded">succeeded</option>
+      <option value="all">all</option>
+    </select>
+  </div>
+  <div class="form-row form-row-search">
+    <label for="node-input-search"><span data-i18n="easyerp-action.label.search"></span></label>
+    <input type="text" id="node-input-search" />
+  </div>
+  <div class="form-row form-row-activeOnly">
+    <label for="node-input-activeOnly"><span data-i18n="easyerp-action.label.activeOnly"></span></label>
+    <input type="checkbox" id="node-input-activeOnly" style="width: auto" />
+  </div>
+  <div class="form-row form-row-customerUpsertId">
+    <label for="node-input-customerUpsertId"><span data-i18n="easyerp-action.label.customerUpsertId"></span></label>
+    <input type="text" id="node-input-customerUpsertId" />
+  </div>
+  <div class="form-row form-row-name">
+    <label for="node-input-name_"><span data-i18n="easyerp-action.label.customerName"></span></label>
+    <input type="text" id="node-input-name_" />
+  </div>
+  <div class="form-row form-row-email">
+    <label for="node-input-email"><span data-i18n="easyerp-action.label.email"></span></label>
+    <input type="text" id="node-input-email" />
+  </div>
+  <div class="form-row form-row-phone">
+    <label for="node-input-phone"><span data-i18n="easyerp-action.label.phone"></span></label>
+    <input type="text" id="node-input-phone" />
+  </div>
+  <div class="form-row form-row-withinDays">
+    <label for="node-input-withinDays"><span data-i18n="easyerp-action.label.withinDays"></span></label>
+    <input type="number" id="node-input-withinDays" min="0" style="width: 100px" />
+  </div>
+  <div class="form-row form-row-projectId">
+    <label for="node-input-projectId"><span data-i18n="easyerp-action.label.projectId"></span></label>
+    <input type="text" id="node-input-projectId" />
+  </div>
+  <div class="form-row form-row-status">
+    <label for="node-input-status"><span data-i18n="easyerp-action.label.projectStatus"></span></label>
+    <select id="node-input-status">
+      <option value="ACTIVE">ACTIVE</option>
+      <option value="ON_HOLD">ON_HOLD</option>
+      <option value="COMPLETED">COMPLETED</option>
+      <option value="CANCELLED">CANCELLED</option>
+    </select>
+  </div>
+  <div class="form-row form-row-note">
+    <label for="node-input-note"><span data-i18n="easyerp-action.label.note"></span></label>
+    <input type="text" id="node-input-note" />
+  </div>
+  <div class="form-row form-row-employeeSearch">
+    <label for="node-input-employeeSearch"><span data-i18n="easyerp-action.label.search"></span></label>
+    <input type="text" id="node-input-employeeSearch" />
+  </div>
+  <div class="form-row form-row-leaveStatus">
+    <label for="node-input-leaveStatus"><span data-i18n="easyerp-action.label.leaveStatus"></span></label>
+    <input type="text" id="node-input-leaveStatus" />
+  </div>
+</script>
+
+<script type="text/html" data-help-name="easyerp-action">
+  <p>Runs Simplave operations (invoices, payments, customers, projects, HR, dunning) via the Automations API.</p>
+  <p>Config values can be overridden per message via <code>msg.easyerp.*</code> (e.g. <code>msg.easyerp.invoiceId</code>).</p>
+</script>

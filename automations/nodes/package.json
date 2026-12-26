@@ -1,0 +1,15 @@
+{
+  "name": "n8n-nodes-easyerp",
+  "version": "0.1.0",
+  "description": "Simplave triggers and actions for n8n (local, no external dependencies).",
+  "license": "MIT",
+  "main": "index.js",
+  "keywords": ["n8n-community-node-package", "easyerp"],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "nodes": [
+      "nodes/EasyErp/EasyErp.node.js",
+      "nodes/EasyErpTrigger/EasyErpTrigger.node.js"
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+# Geheimnis-Scanner für jedes Push und jeden Pull Request (siehe .github/workflows/secret-scan.yml).
+# Standardregeln von gitleaks plus Ausnahmen für bekannte Nicht-Geheimnisse.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Bekannte Nicht-Geheimnisse"
+regexTarget = "line"
+regexes = [
+  # Fester Beispielwert aus RFC 6455 für den WebSocket-Handshake (Health-Check)
+  '''(?i)sec-websocket-key''',
+  '''LIVEKIT_HEALTH_WEBSOCKET_KEY''',
+  # Übersetzungs-Schlüssel, keine Zugangsdaten
+  '''i18nKey:\s*"''',
+  '''oauthMicrosoftTenant:\s*"''',
+]

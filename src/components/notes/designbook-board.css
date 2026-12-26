@@ -1,0 +1,144 @@
+/* Excalidraw übernimmt die eingestellte Simplave-Marke und die Shell-Flächen. */
+.designbook-board .excalidraw,
+.designbook-board .excalidraw.theme--dark {
+  --color-primary: var(--theme-brand-primary);
+  --color-primary-darker: var(--theme-brand-primary);
+  --color-primary-darkest: var(--theme-brand-primary);
+  --color-primary-hover: var(--theme-brand-primary);
+  --color-primary-light: var(--shell-card-bg);
+  --color-primary-light-darker: var(--shell-muted-bg);
+  --color-brand-hover: var(--theme-brand-primary);
+  --color-brand-active: var(--theme-brand-primary);
+  --color-on-primary-container: var(--theme-interactive-fg);
+  --color-on-surface: var(--shell-text-primary);
+  --color-surface-lowest: var(--shell-main-bg);
+  --color-surface-low: var(--shell-card-bg);
+  --color-surface-mid: var(--shell-muted-bg);
+  --color-surface-high: var(--shell-card-bg);
+  --color-surface-primary-container: color-mix(in srgb, var(--theme-brand-primary) 18%, var(--shell-card-bg));
+  --island-bg-color: var(--shell-card-bg);
+  --default-bg-color: var(--shell-main-bg);
+  --sidebar-bg-color: var(--shell-card-bg);
+  --sidebar-border-color: var(--shell-border-subtle);
+  --popup-bg-color: var(--popover);
+  --popup-text-color: var(--popover-foreground);
+  --popup-secondary-bg-color: var(--shell-muted-bg);
+  --input-bg-color: var(--shell-card-bg);
+  --input-border-color: var(--shell-border-subtle);
+  --input-hover-bg-color: var(--shell-muted-bg);
+  --input-label-color: var(--shell-text-primary);
+  --text-primary-color: var(--shell-text-primary);
+  --border-radius-lg: 8px;
+  --shadow-island: 0 0 0 1px var(--shell-border-subtle);
+  --color-slider-track: var(--theme-brand-primary);
+  --color-slider-thumb: #fff;
+  --slider-thumb-size: 12px;
+  --RadioGroup-background: var(--shell-muted-bg);
+  --RadioGroup-border: var(--shell-border-subtle);
+  --RadioGroup-choice-background-off: transparent;
+  --RadioGroup-choice-background-off-active: var(--shell-card-bg);
+  --RadioGroup-choice-background-on: var(--shell-card-bg);
+  --RadioGroup-choice-background-on-hover: var(--shell-card-bg);
+  --RadioGroup-choice-background-on-active: var(--shell-card-bg);
+  --RadioGroup-choice-color-off: var(--shell-text-primary);
+  --RadioGroup-choice-color-off-hover: var(--shell-text-primary);
+  --RadioGroup-choice-color-on: var(--shell-text-primary);
+  --select-highlight-color: var(--theme-brand-primary);
+  --focus-highlight-color: var(--theme-focus-ring);
+}
+
+/* Aktives Werkzeug: deckende Fläche und Rand, das Icon bleibt lesbar. */
+.designbook-board .excalidraw .ToolIcon--selected {
+  background: var(--shell-card-bg) !important;
+  box-shadow: inset 0 0 0 1.5px var(--theme-brand-primary) !important;
+}
+
+.designbook-board .excalidraw .ToolIcon--selected .ToolIcon__icon {
+  color: var(--shell-text-primary) !important;
+  opacity: 1 !important;
+  background: transparent !important;
+}
+
+/* Die feste Leiste links bleibt zu. Die Bibliothek öffnet sich aus dem Menü. */
+.designbook-board .excalidraw .sidebar-triggers,
+.designbook-board .excalidraw .default-sidebar-trigger,
+.designbook-board .excalidraw .sidebar__dock {
+  display: none !important;
+}
+
+.designbook-board .excalidraw .sidebar {
+  background: var(--shell-card-bg);
+  color: var(--shell-text-primary);
+  border-color: var(--shell-border-subtle);
+  box-shadow: none;
+}
+
+.designbook-board .excalidraw .Island {
+  border-radius: 8px;
+  box-shadow: 0 0 0 1px var(--shell-border-subtle);
+}
+
+.designbook-board .excalidraw .zoom-actions,
+.designbook-board .excalidraw .undo-redo-buttons {
+  box-shadow: 0 0 0 1px var(--shell-border-subtle);
+}
+
+.designbook-board .excalidraw .zoom-button,
+.designbook-board .excalidraw .undo-redo-buttons button {
+  background-color: var(--shell-card-bg) !important;
+  color: var(--shell-text-primary) !important;
+}
+
+.designbook-board .excalidraw .divider {
+  background-color: var(--shell-border-subtle);
+}
+
+/* Schieberegler wie der Shell-Slider: Markenbalken, gedämpfte Spur, heller Griff. */
+.designbook-board .excalidraw .range-input {
+  --button-bg: var(--shell-muted-bg);
+  height: 4px;
+  border-radius: 999px;
+}
+
+.designbook-board .excalidraw .range-input::-webkit-slider-thumb {
+  background: #fff !important;
+  border: 1px solid var(--theme-brand-primary) !important;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 16%);
+}
+
+.designbook-board .excalidraw .range-input::-moz-range-thumb {
+  background: #fff !important;
+  border: 1px solid var(--theme-brand-primary) !important;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 16%);
+}
+
+.designbook-board .excalidraw .RadioGroup__choice.active {
+  box-shadow: inset 0 0 0 1.5px var(--theme-brand-primary);
+}
+
+.designbook-board .excalidraw .color-picker-content,
+.designbook-board .excalidraw .color-picker__button {
+  border-radius: 8px;
+}
+
+.designbook-board .excalidraw .hint {
+  background: var(--popover) !important;
+  color: var(--popover-foreground) !important;
+  border: 1px solid var(--shell-border-subtle) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 12%) !important;
+}
+
+.designbook-board .excalidraw .dropdown-menu,
+.designbook-board .excalidraw .context-menu {
+  background: var(--popover) !important;
+  color: var(--popover-foreground) !important;
+  border: 1px solid var(--shell-border-subtle) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 12%) !important;
+}
+
+.designbook-board .excalidraw .dropdown-menu-item--hovered,
+.designbook-board .excalidraw .context-menu-item:hover {
+  background: var(--theme-selected-bg) !important;
+}

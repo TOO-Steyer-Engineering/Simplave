@@ -1,0 +1,24 @@
+# Nicht Teil des EasyERP-Deploys / nicht die laufende Instanz überschreiben.
+#   rsync -az --delete --exclude-from=scripts/prod/rsync-excludes.txt ./ root@host:/opt/easyerp/
+# Danach auf dem Server: bash /opt/easyerp/scripts/prod/deploy-prod.sh
+marketing-site/
+Simplave/
+Simplave/
+.next/
+node_modules/
+data/
+tmp/
+.npmrc
+.env
+.env.*
+.git/
+.cursor/
+.worktrees/
+.superpowers/
+public/genoffice/
+vendor/genoffice/
+coverage/
+artifacts/
+docs/qa/preview-pages/
+# Gültiger Stempel der laufenden Instanz; nur deploy-prod.sh ersetzt ihn nach dem Tausch.
+build-stamp.json

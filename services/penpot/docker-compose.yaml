@@ -1,0 +1,165 @@
+# Designbook: selbstgehostetes Penpot (voller Funktionsumfang).
+# Vorlage: https://help.penpot.app/technical-guide/getting-started/docker/
+# Nur Loopback :9001 — HTTPS und Einbettung macht Caddy auf designbook.<domain>.
+
+name: easyerp-penpot
+
+networks:
+  penpot:
+
+volumes:
+  penpot_postgres_v15:
+  penpot_assets:
+
+x-flags: &penpot-flags
+  PENPOT_FLAGS: disable-email-verification enable-smtp enable-prepl-server enable-mcp enable-cors disable-login-with-password disable-registration enable-login-with-oidc enable-oidc-registration disable-onboarding disable-onboarding-questions disable-onboarding-newsletter disable-onboarding-team enable-hide-release-modal
+
+x-uri: &penpot-public-uri
+  PENPOT_PUBLIC_URI: ${PENPOT_PUBLIC_URI:?PENPOT_PUBLIC_URI fehlt}
+
+x-body-size: &penpot-http-body-size
+  PENPOT_HTTP_SERVER_MAX_BODY_SIZE: 367001600
+  PENPOT_HTTP_SERVER_MAX_MULTIPART_BODY_SIZE: 367001600
+
+x-secret-key: &penpot-secret-key
+  PENPOT_SECRET_KEY: ${PENPOT_SECRET_KEY:?PENPOT_SECRET_KEY fehlt}
+
+x-database: &penpot-database
+  PENPOT_DATABASE_URI: postgresql://penpot-postgres/penpot
+  PENPOT_DATABASE_USERNAME: penpot
+  PENPOT_DATABASE_PASSWORD: ${PENPOT_DB_PASSWORD:?PENPOT_DB_PASSWORD fehlt}
+
+services:
+  penpot-frontend:
+    image: "penpotapp/frontend:${PENPOT_VERSION:-2.18}"
+    restart: always
+    ports:
+      - "127.0.0.1:9001:8080"
+    volumes:
+      - penpot_assets:/opt/data/assets
+    depends_on:
+      - penpot-backend
+      - penpot-admin-console
+      - penpot-mcp
+      - penpot-exporter
+    networks:
+      - penpot
+    environment:
+      <<: [*penpot-flags, *penpot-http-body-size, *penpot-public-uri]
+      PENPOT_ADMIN_CONSOLE_URI: http://penpot-admin-console:3000
+      PENPOT_ALLOWED_ORIGINS: ${PENPOT_ALLOWED_ORIGINS:?PENPOT_ALLOWED_ORIGINS fehlt}
+
+  penpot-backend:
+    image: "penpotapp/backend:${PENPOT_VERSION:-2.18}"
+    restart: always
+    volumes:
+      - penpot_assets:/opt/data/assets
+    depends_on:
+      penpot-postgres:
+        condition: service_healthy
+      penpot-valkey:
+        condition: service_healthy
+    networks:
+      - penpot
+    environment:
+      <<: [*penpot-flags, *penpot-public-uri, *penpot-http-body-size, *penpot-secret-key, *penpot-database]
+      PENPOT_ADMIN_CONSOLE_URI: http://penpot-admin-console:3000
+      PENPOT_ALLOWED_ORIGINS: ${PENPOT_ALLOWED_ORIGINS:?PENPOT_ALLOWED_ORIGINS fehlt}
+      PENPOT_REDIS_URI: redis://penpot-valkey/0
+      PENPOT_OBJECTS_STORAGE_BACKEND: fs
+      PENPOT_OBJECTS_STORAGE_FS_DIRECTORY: /opt/data/assets
+      PENPOT_TELEMETRY_ENABLED: "false"
+      PENPOT_SMTP_DEFAULT_FROM: no-reply@example.com
+      PENPOT_SMTP_DEFAULT_REPLY_TO: no-reply@example.com
+      PENPOT_SMTP_HOST: penpot-mailcatch
+      PENPOT_SMTP_PORT: 1025
+      PENPOT_SMTP_USERNAME: ""
+      PENPOT_SMTP_PASSWORD: ""
+      PENPOT_SMTP_TLS: "false"
+      PENPOT_SMTP_SSL: "false"
+      PENPOT_OIDC_CLIENT_ID: ${PENPOT_OIDC_CLIENT_ID:?PENPOT_OIDC_CLIENT_ID fehlt}
+      PENPOT_OIDC_CLIENT_SECRET: ${PENPOT_OIDC_CLIENT_SECRET:?PENPOT_OIDC_CLIENT_SECRET fehlt}
+      PENPOT_OIDC_BASE_URI: ${PENPOT_OIDC_BASE_URI:?PENPOT_OIDC_BASE_URI fehlt}
+      PENPOT_OIDC_AUTH_URI: ${PENPOT_OIDC_AUTH_URI:?PENPOT_OIDC_AUTH_URI fehlt}
+      PENPOT_OIDC_TOKEN_URI: ${PENPOT_OIDC_TOKEN_URI:?PENPOT_OIDC_TOKEN_URI fehlt}
+      PENPOT_OIDC_USER_URI: ${PENPOT_OIDC_USER_URI:?PENPOT_OIDC_USER_URI fehlt}
+      PENPOT_OIDC_JWKS_URI: ${PENPOT_OIDC_JWKS_URI:?PENPOT_OIDC_JWKS_URI fehlt}
+      PENPOT_OIDC_USER_INFO_SOURCE: userinfo
+      PENPOT_FLAGS: disable-email-verification enable-smtp enable-prepl-server enable-mcp enable-admin-console enable-cors disable-login-with-password disable-registration enable-login-with-oidc enable-oidc-registration disable-onboarding disable-onboarding-questions disable-onboarding-newsletter disable-onboarding-team enable-hide-release-modal
+    extra_hosts:
+      - "${PENPOT_OIDC_APP_HOST:?PENPOT_OIDC_APP_HOST fehlt}:${PENPOT_OIDC_APP_IP:?PENPOT_OIDC_APP_IP fehlt}"
+
+  penpot-admin-console:
+    image: "penpotapp/admin-console:${PENPOT_VERSION:-2.18}"
+    restart: always
+    depends_on:
+      penpot-postgres:
+        condition: service_healthy
+    networks:
+      - penpot
+    environment:
+      <<: [*penpot-public-uri, *penpot-secret-key, *penpot-database]
+      PENPOT_INTERNAL_URI: http://penpot-frontend:8080
+
+  penpot-mcp:
+    image: "penpotapp/mcp:${PENPOT_VERSION:-2.18}"
+    restart: always
+    networks:
+      - penpot
+
+  penpot-exporter:
+    image: "penpotapp/exporter:${PENPOT_VERSION:-2.18}"
+    restart: always
+    depends_on:
+      penpot-valkey:
+        condition: service_healthy
+    networks:
+      - penpot
+    environment:
+      <<: [*penpot-flags, *penpot-secret-key, *penpot-public-uri]
+      PENPOT_INTERNAL_URI: http://penpot-frontend:8080
+      PENPOT_REDIS_URI: redis://penpot-valkey/0
+
+  penpot-postgres:
+    image: "postgres:15"
+    restart: always
+    stop_signal: SIGINT
+    ports:
+      - "127.0.0.1:55432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U penpot"]
+      interval: 2s
+      timeout: 10s
+      retries: 5
+      start_period: 2s
+    volumes:
+      - penpot_postgres_v15:/var/lib/postgresql/data
+    networks:
+      - penpot
+    environment:
+      POSTGRES_INITDB_ARGS: --data-checksums
+      POSTGRES_DB: penpot
+      POSTGRES_USER: penpot
+      POSTGRES_PASSWORD: ${PENPOT_DB_PASSWORD:?PENPOT_DB_PASSWORD fehlt}
+
+  penpot-valkey:
+    image: valkey/valkey:8.1
+    restart: always
+    healthcheck:
+      test: ["CMD-SHELL", "valkey-cli ping | grep PONG"]
+      interval: 1s
+      timeout: 3s
+      retries: 5
+      start_period: 3s
+    networks:
+      - penpot
+    environment:
+      VALKEY_EXTRA_FLAGS: --maxmemory 128mb --maxmemory-policy volatile-lfu
+
+  penpot-mailcatch:
+    image: sj26/mailcatcher:latest
+    restart: always
+    expose:
+      - "1025"
+    networks:
+      - penpot

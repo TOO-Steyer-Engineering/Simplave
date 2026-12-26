@@ -1,0 +1,56 @@
+-- Erweiterter Branchen-Katalog: zusätzliche System-Vorlagen
+
+INSERT INTO public.site_log_templates (id, tenant_id, industry, name, description, is_system)
+VALUES
+  ('a1000001-0001-4001-8001-000000000020', NULL, 'civil_engineering', 'Tiefbau – Standard', 'Erd-, Kanal- und Straßenbau', true),
+  ('a1000001-0001-4001-8001-000000000021', NULL, 'insulation', 'Dämmung – Standard', 'Wärme- und Schallschutz', true),
+  ('a1000001-0001-4001-8001-000000000022', NULL, 'fire_protection', 'Brandschutz – Standard', 'Abschottungen, Türen, Fluchtwege', true),
+  ('a1000001-0001-4001-8001-000000000023', NULL, 'landscaping', 'GaLaBau – Standard', 'Außenanlagen und Begrünung', true),
+  ('a1000001-0001-4001-8001-000000000024', NULL, 'scaffolding', 'Gerüstbau – Standard', 'Auf- und Abbau mit Prüfung', true),
+  ('a1000001-0001-4001-8001-000000000025', NULL, 'elevators', 'Aufzug – Standard', 'Schacht bis TÜV-Abnahme', true),
+  ('a1000001-0001-4001-8001-000000000026', NULL, 'security_tech', 'Sicherheitstechnik – Standard', 'Zutritt, Video, Alarm', true),
+  ('a1000001-0001-4001-8001-000000000027', NULL, 'building_automation', 'Gebäudeautomation – Standard', 'MSR/GLT von Verkabelung bis Test', true),
+  ('a1000001-0001-4001-8001-000000000028', NULL, 'electrical', 'Elektro – Sanierung', 'Bestandsgebäude und Umbau', true),
+  ('a1000001-0001-4001-8001-000000000029', NULL, 'construction', 'Bau – Sanierung', 'Bestandssanierung mit Bestandsschutz', true)
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO public.site_log_template_phases (template_id, trade, phase_name, sort_order) VALUES
+  ('a1000001-0001-4001-8001-000000000020', 'Tiefbau', 'Erdarbeiten', 10),
+  ('a1000001-0001-4001-8001-000000000020', 'Tiefbau', 'Kanalbau', 20),
+  ('a1000001-0001-4001-8001-000000000020', 'Tiefbau', 'Straßenbau', 30),
+  ('a1000001-0001-4001-8001-000000000020', 'Tiefbau', 'Abnahme', 40),
+  ('a1000001-0001-4001-8001-000000000021', 'Dämmung', 'Untergrund prüfen', 10),
+  ('a1000001-0001-4001-8001-000000000021', 'Dämmung', 'Dämmstoff verlegt', 20),
+  ('a1000001-0001-4001-8001-000000000021', 'Dämmung', 'Dampfsperre / Abdichtung', 30),
+  ('a1000001-0001-4001-8001-000000000022', 'Brandschutz', 'Abschottungen', 10),
+  ('a1000001-0001-4001-8001-000000000022', 'Brandschutz', 'Brandschutztüren', 20),
+  ('a1000001-0001-4001-8001-000000000022', 'Brandschutz', 'Beschilderung / Fluchtwege', 30),
+  ('a1000001-0001-4001-8001-000000000022', 'Brandschutz', 'Abnahme', 40),
+  ('a1000001-0001-4001-8001-000000000023', 'GaLaBau', 'Oberboden / Planierung', 10),
+  ('a1000001-0001-4001-8001-000000000023', 'GaLaBau', 'Pflanzarbeiten', 20),
+  ('a1000001-0001-4001-8001-000000000023', 'GaLaBau', 'Wege / Beläge', 30),
+  ('a1000001-0001-4001-8001-000000000023', 'GaLaBau', 'Bewässerung', 40),
+  ('a1000001-0001-4001-8001-000000000024', 'Gerüstbau', 'Gerüst aufgestellt', 10),
+  ('a1000001-0001-4001-8001-000000000024', 'Gerüstbau', 'Sicherungsprüfung', 20),
+  ('a1000001-0001-4001-8001-000000000024', 'Gerüstbau', 'Gerüstabbau', 30),
+  ('a1000001-0001-4001-8001-000000000025', 'Aufzug', 'Schachtarbeiten', 10),
+  ('a1000001-0001-4001-8001-000000000025', 'Aufzug', 'Einbau Anlage', 20),
+  ('a1000001-0001-4001-8001-000000000025', 'Aufzug', 'TÜV / Abnahme', 30),
+  ('a1000001-0001-4001-8001-000000000026', 'Sicherheit', 'Leitungsführung', 10),
+  ('a1000001-0001-4001-8001-000000000026', 'Sicherheit', 'Sensoren / Kameras', 20),
+  ('a1000001-0001-4001-8001-000000000026', 'Sicherheit', 'Zutrittskontrolle', 30),
+  ('a1000001-0001-4001-8001-000000000026', 'Sicherheit', 'Inbetriebnahme', 40),
+  ('a1000001-0001-4001-8001-000000000027', 'MSR/GLT', 'Schaltschrank / Verkabelung', 10),
+  ('a1000001-0001-4001-8001-000000000027', 'MSR/GLT', 'Sensorik / Aktoren', 20),
+  ('a1000001-0001-4001-8001-000000000027', 'MSR/GLT', 'Parametrierung', 30),
+  ('a1000001-0001-4001-8001-000000000027', 'MSR/GLT', 'Funktionstest', 40),
+  ('a1000001-0001-4001-8001-000000000028', 'Elektro', 'Bestandsaufnahme', 10),
+  ('a1000001-0001-4001-8001-000000000028', 'Elektro', 'Demontage Altanlage', 20),
+  ('a1000001-0001-4001-8001-000000000028', 'Elektro', 'Neuinstallation', 30),
+  ('a1000001-0001-4001-8001-000000000028', 'Elektro', 'Messung / Abnahme', 40),
+  ('a1000001-0001-4001-8001-000000000029', 'Bau', 'Bestandsschutz', 10),
+  ('a1000001-0001-4001-8001-000000000029', 'Bau', 'Rückbau / Entkernung', 20),
+  ('a1000001-0001-4001-8001-000000000029', 'Bau', 'Sanierungsarbeiten', 30),
+  ('a1000001-0001-4001-8001-000000000029', 'Bau', 'Zwischenabnahme', 40),
+  ('a1000001-0001-4001-8001-000000000029', 'Bau', 'Schlussabnahme', 50)
+ON CONFLICT DO NOTHING;
