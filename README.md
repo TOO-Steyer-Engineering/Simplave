@@ -170,21 +170,49 @@ None of these are required. Each is switched on with environment variables:
 | Gotenberg | converting Office files to PDF |
 | LibreTranslate | translations |
 
+## Where to run it
+
+Simplave runs on your own hardware or a server you rent. You do not need a cloud account with us or
+anyone else.
+
+| Where | Good for | How |
+|---|---|---|
+| Your own computer (Linux, or Docker Desktop on Mac/Windows) | trying it out | `docker compose up --build`, see [Try it](#try-it) |
+| A rented server (VPS) | **recommended for real use**: reachable from the office, the site and the phone, with HTTPS | `scripts/prod/install-prod.sh`, see below |
+| A Linux server in your office | companies that want the data physically in-house | same script; for access from outside you need a domain and an open port 443 or a VPN |
+
+What a server needs for one company with a few dozen users:
+
+- Ubuntu 22.04 or 24.04 LTS on x86-64 (ARM, for example a Raspberry Pi, is not tested)
+- 4 CPU cores and **at least 8 GB of RAM**, because the app is built on the server; 16 GB is more
+  comfortable
+- 80 GB of SSD storage or more, depending on how many files you keep
+- a domain or subdomain pointing at the server, for example `erp.your-company.com`
+
+Any provider that rents Linux servers works. Small companies in Europe often use providers with
+data centres in the EU, such as Hetzner, netcup or IONOS, because of data protection rules. We are
+not affiliated with any of them.
+
+What does **not** work: classic web hosting (PHP/FTP packages) and serverless platforms such as
+Vercel or Netlify. Simplave needs a long-running Node.js server and its own PostgreSQL stack.
+
 ## Self-hosting
 
-`scripts/prod/install-prod.sh` sets up a single Ubuntu server. It installs Node.js, Docker, Caddy
-with TLS, a systemd service, the database stack and, optionally, LiveKit. Run it as root with your
-domain:
+`scripts/prod/install-prod.sh` sets up a fresh Ubuntu server. It installs Node.js, Docker, Caddy
+with automatic HTTPS, a systemd service, the database stack and, optionally, LiveKit for calls. Run
+it as root with your domain:
 
 ```bash
-DOMAIN=erp.example.com GIT_URL=git@github.com:TOO-Steyer-Engineering/Simplave.git GIT_REPO_SLUG=TOO-Steyer-Engineering/Simplave \
+DOMAIN=erp.example.com GIT_URL=https://github.com/TOO-Steyer-Engineering/Simplave.git GIT_REPO_SLUG=TOO-Steyer-Engineering/Simplave \
   bash scripts/prod/install-prod.sh
 ```
+
+Then open `https://<your domain>/configure/database` to set up the database and the first admin.
 
 To update, run `scripts/prod/deploy-prod.sh` on the server, or `scripts/prod/deploy-from-laptop.sh`
 from your machine (`DEPLOY_HOST=root@<server>`). Your domain, keys, logo, templates and company data
 are stored only in the server's env file and database, never in this repository. Back up the
-database and the storage volume regularly.
+database and the storage volume regularly, and keep a copy outside the server.
 
 ## Get involved
 

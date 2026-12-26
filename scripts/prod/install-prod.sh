@@ -9,8 +9,12 @@
 #
 # Nutzung (als root):
 #   DOMAIN=erp.example.com \
-#   GIT_URL=git@github.com:<owner>/simplave.git GIT_REPO_SLUG=<owner>/simplave \
+#   GIT_URL=https://github.com/TOO-Steyer-Engineering/Simplave.git \
+#   GIT_REPO_SLUG=TOO-Steyer-Engineering/Simplave \
 #   bash scripts/prod/install-prod.sh
+#
+# Für ein privates Repo: GIT_URL=git@github.com:<owner>/<repo>.git (Deploy-Key)
+# oder GITHUB_TOKEN=… setzen.
 #
 # Updates einer laufenden Instanz: scripts/prod/deploy-prod.sh
 # (Build in /opt/easyerp-staging, kurzer Swap — nicht dieses Skript).
@@ -125,6 +129,11 @@ ensure_deploy_key_hint() {
   # HTTPS-Token-Clone braucht keinen Deploy-Key
   if [[ -n "${GITHUB_TOKEN:-}" ]]; then
     ok "GITHUB_TOKEN gesetzt — Clone per HTTPS"
+    return
+  fi
+  # Öffentliches Repo per HTTPS: weder Token noch Deploy-Key nötig.
+  if [[ "$GIT_URL" == https://* ]]; then
+    ok "Clone per HTTPS ($GIT_URL)"
     return
   fi
   if [[ -f "$DEPLOY_KEY" ]]; then

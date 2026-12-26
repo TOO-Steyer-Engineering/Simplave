@@ -153,21 +153,50 @@ npm run lint
 npm test
 ```
 
+## Wo es läuft
+
+Simplave läuft auf eigener Hardware oder auf einem gemieteten Server. Ein Cloud-Konto bei uns oder
+sonst jemandem braucht ihr nicht.
+
+| Wo | Gut für | Wie |
+|---|---|---|
+| Eigener Rechner (Linux, oder Docker Desktop auf Mac/Windows) | Ausprobieren | `docker compose up --build`, siehe [Ausprobieren](#ausprobieren) |
+| Gemieteter Server (VPS) | **Empfehlung für den echten Betrieb**: erreichbar aus Büro, Baustelle und vom Handy, mit HTTPS | `scripts/prod/install-prod.sh`, siehe unten |
+| Linux-Server im eigenen Büro | Firmen, die ihre Daten physisch im Haus haben wollen | dasselbe Skript; für Zugriff von außen braucht es eine Domain und offenen Port 443 oder ein VPN |
+
+Was ein Server für eine Firma mit ein paar Dutzend Nutzern braucht:
+
+- Ubuntu 22.04 oder 24.04 LTS auf x86-64 (ARM, etwa ein Raspberry Pi, ist nicht getestet)
+- 4 CPU-Kerne und **mindestens 8 GB RAM**, weil die App auf dem Server gebaut wird; mit 16 GB
+  geht es entspannter
+- 80 GB SSD oder mehr, je nachdem, wie viele Dateien ihr ablegt
+- eine Domain oder Subdomain, die auf den Server zeigt, zum Beispiel `erp.eure-firma.de`
+
+Jeder Anbieter, der Linux-Server vermietet, funktioniert. Kleine Firmen in Europa nehmen wegen des
+Datenschutzes oft Anbieter mit Rechenzentren in der EU, etwa Hetzner, netcup oder IONOS. Wir haben
+mit keinem davon etwas zu tun.
+
+Was **nicht** geht: klassisches Webhosting (PHP/FTP-Pakete) und Serverless-Plattformen wie Vercel
+oder Netlify. Simplave braucht einen dauerhaft laufenden Node.js-Server und einen eigenen
+PostgreSQL-Stack.
+
 ## Selbst betreiben
 
-`scripts/prod/install-prod.sh` richtet einen einzelnen Ubuntu-Server ein: Node.js, Docker, Caddy
-mit TLS, einen systemd-Dienst, den Datenbank-Stack und auf Wunsch LiveKit. Als root mit eurer Domain
-ausführen:
+`scripts/prod/install-prod.sh` richtet einen frischen Ubuntu-Server ein: Node.js, Docker, Caddy mit
+automatischem HTTPS, einen systemd-Dienst, den Datenbank-Stack und auf Wunsch LiveKit für Anrufe.
+Als root mit eurer Domain ausführen:
 
 ```bash
-DOMAIN=erp.example.com GIT_URL=git@github.com:TOO-Steyer-Engineering/Simplave.git GIT_REPO_SLUG=TOO-Steyer-Engineering/Simplave \
+DOMAIN=erp.example.com GIT_URL=https://github.com/TOO-Steyer-Engineering/Simplave.git GIT_REPO_SLUG=TOO-Steyer-Engineering/Simplave \
   bash scripts/prod/install-prod.sh
 ```
+
+Danach `https://<eure Domain>/configure/database` öffnen und Datenbank und ersten Admin einrichten.
 
 Aktualisieren mit `scripts/prod/deploy-prod.sh` auf dem Server oder `scripts/prod/deploy-from-laptop.sh`
 vom eigenen Rechner (`DEPLOY_HOST=root@<server>`). Domain, Schlüssel, Logo, Vorlagen und Firmendaten
 liegen nur in der Env-Datei und der Datenbank des Servers, nie in diesem Repository. Sichert die
-Datenbank und das Storage-Volume regelmäßig.
+Datenbank und das Storage-Volume regelmäßig und bewahrt eine Kopie außerhalb des Servers auf.
 
 ## Mitmachen
 
