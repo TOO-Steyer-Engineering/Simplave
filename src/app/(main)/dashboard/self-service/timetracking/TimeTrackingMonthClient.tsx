@@ -161,7 +161,7 @@ function monthDateRange(isoMonth: string): { start: string; end: string } {
   };
 }
 
-const TABLE_COL_SPAN = 9;
+const TABLE_COL_SPAN = 10;
 
 function formatWorkDate(workDate: string, locale: string): string {
   const d = new Date(`${workDate}T12:00:00`);
@@ -825,14 +825,25 @@ export function TimeTrackingMonthClient({ employeeId }: { employeeId: string }) 
     return actions;
   }
 
+  /**
+   * Eine Zeile je Eintrag. Das Datum steht links in derselben Zeile; hat ein Tag mehrere
+   * Einträge, steht es nur in der ersten, die weiteren lassen die Zelle leer.
+   */
   function renderLine(
     workDate: string,
     customerName: string,
     line: TimesheetLine,
+    showDate: boolean,
   ) {
     return (
       // Rechtsklick: Bearbeiten (alle Zeilen; gestempelte mit gesperrten Zeiten) und Löschen (manuelle).
       <AppTableContextRow key={line.id} contextMenuActions={lineActions(workDate, line)}>
+        <AppTableCell
+          className={cn(LIST_TABLE_CELL_CLASS, "whitespace-nowrap font-medium tabular-nums")}
+          data-timesheet-day={showDate ? workDate : undefined}
+        >
+          {showDate ? formatCompactDay(workDate, locale) : null}
+        </AppTableCell>
         <AppTableCell className={LIST_TABLE_CELL_CLASS}>{customerName}</AppTableCell>
         <AppTableCell className={LIST_TABLE_CELL_CLASS}>
           {line.projectLabel || t("selfService.punch.internal")}
@@ -1263,6 +1274,7 @@ export function TimeTrackingMonthClient({ employeeId }: { employeeId: string }) 
           <AppTable scrollable={false} className={LIST_TABLE_WIDTH_CLASS}>
             <AppTableHeader className={LIST_TABLE_HEADER_STICKY_CLASS}>
               <TableRow>
+                <AppTableHead className={LIST_TABLE_HEAD_CLASS}>{t("common.date")}</AppTableHead>
                 <AppTableHead className={LIST_TABLE_HEAD_CLASS}>{t(`${TS}.customerFilter`)}</AppTableHead>
                 <AppTableHead className={LIST_TABLE_HEAD_CLASS}>{t("selfService.project")}</AppTableHead>
                 <AppTableHead className={LIST_TABLE_HEAD_CLASS}>{t("selfService.startTime")}</AppTableHead>
@@ -1296,26 +1308,23 @@ export function TimeTrackingMonthClient({ employeeId }: { employeeId: string }) 
                       </span>
                     </AppTableCell>
                   </TableRow>,
-                  ...week.days.map((day) => (
-                  <React.Fragment key={day.workDate}>
-                    <TableRow>
-                      <AppTableCell
-                        colSpan={TABLE_COL_SPAN}
-                        className="text-xs font-medium text-muted-foreground"
-                      >
-                        {formatCompactDay(day.workDate, locale)}
-                      </AppTableCell>
-                    </TableRow>
-                    {day.customers.flatMap((customer) => {
+                  ...week.days.map((day) => {
+                    const dayLines = day.customers.flatMap((customer) => {
                       const customerName = customer.isInternal
                         ? t(`${TS}.internalCustomer`)
                         : customer.customerName;
                       return customer.projects.flatMap((project) =>
-                        project.lines.map((line) => renderLine(day.workDate, customerName, line)),
+                        project.lines.map((line) => ({ customerName, line })),
                       );
-                    })}
-                  </React.Fragment>
-                  )),
+                    });
+                    return (
+                      <React.Fragment key={day.workDate}>
+                        {dayLines.map(({ customerName, line }, index) =>
+                          renderLine(day.workDate, customerName, line, index === 0),
+                        )}
+                      </React.Fragment>
+                    );
+                  }),
                 ]),
                   <TableRow key="month-total" data-timesheet-month-total>
                     <AppTableCell colSpan={TABLE_COL_SPAN} className="bg-muted text-sm font-semibold">
