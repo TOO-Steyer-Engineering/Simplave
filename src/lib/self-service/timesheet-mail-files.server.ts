@@ -15,6 +15,8 @@ export type TimesheetMailRef = {
   customerId: string | null;
   periodYear: number;
   periodMonth: number;
+  /** Zeitzone des Browsers (IANA), damit der Anhang dieselben Uhrzeiten hat wie der Download. */
+  timeZone?: string;
 };
 
 function isRef(value: unknown): value is TimesheetMailRef {
@@ -28,7 +30,8 @@ function isRef(value: unknown): value is TimesheetMailRef {
     Number.isInteger(v.periodYear) &&
     Number.isInteger(v.periodMonth) &&
     (v.periodMonth as number) >= 1 &&
-    (v.periodMonth as number) <= 12
+    (v.periodMonth as number) <= 12 &&
+    (v.timeZone === undefined || (typeof v.timeZone === "string" && v.timeZone.length <= 64))
   );
 }
 
@@ -43,7 +46,14 @@ export async function timesheetMailFiles(raw: unknown): Promise<OutgoingMailFile
   }
   const files: OutgoingMailFile[] = [];
   for (const ref of raw) {
-    const pdf = await downloadTimesheetPdfAction(ref);
+    const pdf = await downloadTimesheetPdfAction({
+      employeeId: ref.employeeId,
+      scope: ref.scope,
+      customerId: ref.customerId,
+      periodYear: ref.periodYear,
+      periodMonth: ref.periodMonth,
+      timeZone: ref.timeZone,
+    });
     if (!pdf.ok) return NextResponse.json({ error: `timesheet ${pdf.code}` }, { status: 422 });
     files.push({ filename: pdf.filename, contentType: "application/pdf", content: Buffer.from(pdf.base64, "base64") });
   }

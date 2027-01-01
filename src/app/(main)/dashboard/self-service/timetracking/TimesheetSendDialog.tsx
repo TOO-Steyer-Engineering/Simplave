@@ -206,7 +206,7 @@ export function TimesheetSendDialog({
       to: to ? [{ address: to, name: recipientName.trim() || null }] : [],
       subject,
       bodyText,
-      timesheets: [{ ...target, fileName: prepared.fileName }],
+      timesheets: [{ ...target, timeZone: browserTimeZone(), fileName: prepared.fileName }],
     });
     onOpenChange(false);
   }
@@ -224,7 +224,7 @@ export function TimesheetSendDialog({
           to: to ? [{ address: to, name: recipientName.trim() || null }] : [],
           subject,
           bodyText,
-          timesheets: [target],
+          timesheets: [{ ...target, timeZone: browserTimeZone() }],
         }),
       });
       const { messageId } = (await created.json().catch(() => ({}))) as { messageId?: string };

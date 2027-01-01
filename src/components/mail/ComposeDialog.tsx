@@ -83,6 +83,8 @@ export type ComposePrefill = {
     customerId: string | null;
     periodYear: number;
     periodMonth: number;
+    /** Zeitzone des Browsers für die Uhrzeiten im Anhang. */
+    timeZone?: string;
     fileName: string;
   }>;
   /** Nach dem Einreihen zum Senden (nicht beim Entwurf), mit der Id der ausgehenden Mail. */
