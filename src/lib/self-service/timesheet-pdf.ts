@@ -10,9 +10,16 @@ import type { TimesheetPdfLine, TimesheetPdfModel } from "@/lib/self-service/tim
 const PAGE_WIDTH = 841.89;
 const PAGE_HEIGHT = 595.28;
 const MARGIN_X = 28;
-const ROW_H = 15;
-const TABLE_TOP = PAGE_HEIGHT - 76;
-const FOOTER_SPACE = 120;
+/** Kopfzeile der Tabelle und Standardhöhe einer Zeile. */
+const HEAD_H = 15;
+const ROW_H_MAX = 15;
+/** Kleinste Zeilenhöhe, bevor die Tabelle doch auf eine zweite Seite umbricht. */
+const ROW_H_MIN = 10;
+const TABLE_TOP = PAGE_HEIGHT - 70;
+/** Grundlinie der Unterschriftenzeilen; darüber bleibt Platz für die Unterschriftsbilder. */
+const SIGNATURE_BASE_Y = 44;
+const FOOTER_TOP = SIGNATURE_BASE_Y + 42;
+const BOTTOM_MARGIN = 36;
 
 const HEADER_BAND = rgb(0.651, 0.678, 0.627); // #A6ADA0
 const WEEK_BAND = rgb(0.784, 0.796, 0.741); // #C8CBBD
@@ -158,17 +165,27 @@ export async function renderTimesheetPdf(
   };
 
   const drawTableHead = (page: PDFPage, y: number): number => {
-    page.drawRectangle({ x: MARGIN_X, y: y - ROW_H + 4, width: TABLE_WIDTH, height: ROW_H + 4, color: HEADER_BAND });
+    page.drawRectangle({ x: MARGIN_X, y: y - HEAD_H + 4, width: TABLE_WIDTH, height: HEAD_H + 4, color: HEADER_BAND });
     COLUMNS.forEach((c, i) => cell(page, c.label, colX(i), c.width, y - 6, "center", 7, font));
-    return y - ROW_H - 4;
+    return y - HEAD_H - 4;
   };
+
+  // Zeilenhöhe so wählen, dass Tabelle und Unterschriften möglichst auf eine Seite passen
+  // (ein Monat mit rund 30 Einträgen plus KW-Zeilen und Summe).
+  const rowCount = model.lines.length + new Set(model.lines.map((l) => l.isoWeek)).size + 1;
+  const available = TABLE_TOP - HEAD_H - 4 - FOOTER_TOP;
+  const ROW_H = Math.min(ROW_H_MAX, Math.max(ROW_H_MIN, Math.floor((available / rowCount) * 10) / 10));
+  const scale = ROW_H / ROW_H_MAX;
+  const PAD = 4 * scale;
+  const bodySize = Math.max(6.5, 8 * scale);
+  const bandSize = Math.max(6.5, 7.5 * scale);
 
   let page = pdf.addPage([PAGE_WIDTH, PAGE_HEIGHT]);
   drawHeader(page);
   let y = drawTableHead(page, TABLE_TOP);
 
   const ensureRoom = (rows = 1) => {
-    if (y - rows * ROW_H < FOOTER_SPACE - 40) {
+    if (y - rows * ROW_H < BOTTOM_MARGIN) {
       page = pdf.addPage([PAGE_WIDTH, PAGE_HEIGHT]);
       drawHeader(page);
       y = drawTableHead(page, TABLE_TOP);
@@ -176,16 +193,16 @@ export async function renderTimesheetPdf(
   };
 
   const band = (label: string, total: string, color: typeof WEEK_BAND, labelCol: number) => {
-    page.drawRectangle({ x: MARGIN_X, y: y - 4, width: TABLE_WIDTH, height: ROW_H, color });
+    page.drawRectangle({ x: MARGIN_X, y: y - PAD, width: TABLE_WIDTH, height: ROW_H, color });
     page.drawLine({
-      start: { x: MARGIN_X, y: y - 4 },
-      end: { x: MARGIN_X + TABLE_WIDTH, y: y - 4 },
+      start: { x: MARGIN_X, y: y - PAD },
+      end: { x: MARGIN_X + TABLE_WIDTH, y: y - PAD },
       thickness: 0.9,
       color: RULE_DARK,
     });
     const labelWidth = COLUMNS.slice(labelCol, 5).reduce((s, c) => s + c.width, 0);
-    cell(page, label, colX(labelCol), labelWidth, y, labelCol === 1 ? "left" : "right", 7.5, fontBold);
-    cell(page, total, colX(5), COLUMNS[5].width, y, "center", 7.5, fontBold);
+    cell(page, label, colX(labelCol), labelWidth, y, labelCol === 1 ? "left" : "right", bandSize, fontBold);
+    cell(page, total, colX(5), COLUMNS[5].width, y, "center", bandSize, fontBold);
     y -= ROW_H;
   };
 
@@ -207,10 +224,10 @@ export async function renderTimesheetPdf(
       lineHoursText(line),
       line.comment,
     ];
-    values.forEach((v, i) => cell(page, v, colX(i), COLUMNS[i].width, y, COLUMNS[i].align, 8, font));
+    values.forEach((v, i) => cell(page, v, colX(i), COLUMNS[i].width, y, COLUMNS[i].align, bodySize, font));
     page.drawLine({
-      start: { x: MARGIN_X, y: y - 4 },
-      end: { x: MARGIN_X + TABLE_WIDTH, y: y - 4 },
+      start: { x: MARGIN_X, y: y - PAD },
+      end: { x: MARGIN_X + TABLE_WIDTH, y: y - PAD },
       thickness: 0.5,
       color: RULE_LIGHT,
     });
@@ -220,11 +237,11 @@ export async function renderTimesheetPdf(
   band("total hours:", hoursText(model.grandTotalHours), HEADER_BAND, 2);
 
   // Fuß: Datum, Unterschrift Kunde + Name, Unterschrift Mitarbeiter + Name.
-  if (y < FOOTER_SPACE) {
+  if (y + ROW_H - PAD < FOOTER_TOP) {
     page = pdf.addPage([PAGE_WIDTH, PAGE_HEIGHT]);
     drawHeader(page);
   }
-  const baseY = 62;
+  const baseY = SIGNATURE_BASE_Y;
   const signatureLine = (x1: number, x2: number, caption: string, value?: string, valueFace: PDFFont = font) => {
     page.drawLine({ start: { x: x1, y: baseY }, end: { x: x2, y: baseY }, thickness: 0.8, color: RULE_DARK });
     const cw = font.widthOfTextAtSize(caption, 6);
