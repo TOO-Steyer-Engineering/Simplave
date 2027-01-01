@@ -6,9 +6,20 @@ import { listMyTenants, switchActiveTenant } from "@/lib/setup/tenant-membership
 import { createServiceRoleClient } from "@/lib/database/server";
 
 import { clampLimit, optString, optUuid, reqInt, reqUuid } from "../args";
-import { McpToolError, type McpTool } from "../tool-types";
+import { McpToolError, type McpTool, type McpToolContext } from "../tool-types";
 
 const minor = (v: unknown) => (typeof v === "number" ? Math.round(v) / 100 : null);
+
+async function ownEmployeeId(ctx: McpToolContext): Promise<string | null> {
+  if (!ctx.tenantId) return null;
+  const { data } = await ctx.supabase
+    .from("hr_core_employees")
+    .select("id")
+    .eq("user_id", ctx.user.id)
+    .eq("tenant_id", ctx.tenantId)
+    .maybeSingle();
+  return (data as { id: string } | null)?.id ?? null;
+}
 
 function ilikePattern(q: string): string {
   return `%${q.replace(/[%_,()]/gu, " ").trim()}%`;
@@ -32,9 +43,11 @@ export const whoami: McpTool = {
     const enabled = new Set(
       ((settings ?? []) as { tenant_id: string; mcp_enabled: boolean }[]).filter((s) => s.mcp_enabled).map((s) => s.tenant_id),
     );
+    const employeeId = await ownEmployeeId(ctx);
     const { data: profile } = await ctx.supabase.from("profiles").select("display_name").eq("id", ctx.user.id).maybeSingle();
     return {
       user: { id: ctx.user.id, email: ctx.user.email ?? null, name: (profile as { display_name?: string } | null)?.display_name ?? null },
+      employee_id: employeeId,
       roles: await getCurrentUserRoles(),
       active_company_id: ctx.tenantId,
       companies: tenants.map((t) => ({
@@ -169,11 +182,11 @@ export const getTimesheet: McpTool = {
   name: "get_timesheet",
   title: "Timesheet of a month",
   description:
-    "Time entries of one employee for one month, grouped by customer and project with hour totals, plus which timesheets were signed (per customer scope). Use your own employee id or, with HR rights, others'.",
+    "Time entries of one employee for one month, grouped by customer and project with hour totals, plus which timesheets were signed (per customer scope). Without employee_id: the signed-in user's own timesheet; other employees need HR rights. Each entry has a session_id for update_time_entry/delete_time_entry.",
   inputSchema: {
     type: "object",
     properties: {
-      employee_id: { type: "string" },
+      employee_id: { type: "string", description: "Default: the signed-in user" },
       year: { type: "integer", minimum: 2000, maximum: 2100 },
       month: { type: "integer", minimum: 1, maximum: 12 },
       customer_id: { type: "string", description: "Only entries for this customer" },
@@ -183,12 +196,13 @@ export const getTimesheet: McpTool = {
           "IANA time zone for start/end (e.g. Europe/Berlin). Use the user's own time zone if you know it; times are entered in the user's local time. Without it start/end are UTC.",
       },
     },
-    required: ["employee_id", "year", "month"],
+    required: ["year", "month"],
     additionalProperties: false,
   },
   annotations: { readOnlyHint: true },
-  async run(args) {
-    const employeeId = reqUuid(args, "employee_id");
+  async run(args, ctx) {
+    const employeeId = optUuid(args, "employee_id") ?? (await ownEmployeeId(ctx));
+    if (!employeeId) throw new McpToolError("The user has no employee profile in the active company; pass employee_id.");
     const year = reqInt(args, "year", 2000, 2100);
     const month = reqInt(args, "month", 1, 12);
     const customerFilter = optUuid(args, "customer_id");
@@ -225,6 +239,8 @@ export const getTimesheet: McpTool = {
             if (!l.running) pt.hours += l.netHours;
             pt.days.add(day.workDate);
             entries.push({
+              session_id: l.sessionId,
+              recorded: l.origin === "manual" ? "manual" : "punch clock",
               date: day.workDate,
               customer: t.customer,
               project: p.projectLabel,

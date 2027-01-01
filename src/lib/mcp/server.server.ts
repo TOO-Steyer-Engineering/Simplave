@@ -18,6 +18,7 @@ const INSTRUCTIONS = [
   "You act with the signed-in person's own permissions in their active company; use whoami first and switch_company when the user names another company.",
   "Invoices and mails are prepared as drafts. Issuing an invoice or sending a mail cannot be undone: always show the user what will happen and call those tools with confirmed: true only after explicit approval in the chat.",
   "Never invent prices, hours or customer data; read them from Simplave (e.g. the previous invoice of the customer and the signed timesheet).",
+  "Time tracking: the user records only their own time (create_time_entry, update_time_entry, delete_time_entry). Times are the user's local wall-clock times: always pass the user's own IANA time zone (ask once if unknown; it need not be the company's). missing_time_entries lists work days without entries (useful for a daily check-in); hours_report gives hours, targets and overtime per employee, customer and project (other employees need HR rights).",
 ].join(" ");
 
 type JsonRpcId = string | number | null;
