@@ -12,6 +12,7 @@ import { formatWorkLineLabel } from "@/lib/projects/project-work-lines";
 import { fingerprintCustomerMonth } from "@/lib/self-service/timesheet-fingerprint";
 import { buildTimesheetPdfModel, type TimesheetPdfModel } from "@/lib/self-service/timesheet-pdf-model";
 import { renderTimesheetPdf, type TimesheetPdfLetterhead } from "@/lib/self-service/timesheet-pdf";
+import { loadTenantTimeZone } from "@/lib/hr/tenant-timezone.server";
 import {
   decodeSignaturePngBase64,
   isBlankSignaturePng,
@@ -450,7 +451,13 @@ async function buildLiveModel(
   const groups = await loadMonthGroups(supabase, employee.id, periodYear, periodMonth);
   const employeeName = `${employee.first_name} ${employee.last_name}`.trim();
   const { locale } = await getServerTranslator(employee.tenant_id);
-  const footerDate = new Date().toLocaleDateString(locale, { day: "2-digit", month: "2-digit", year: "numeric" });
+  const timeZone = await loadTenantTimeZone(supabase, employee.tenant_id);
+  const footerDate = new Date().toLocaleDateString(locale, {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    timeZone,
+  });
 
   const model = buildTimesheetPdfModel({
     groups,
@@ -463,6 +470,7 @@ async function buildLiveModel(
     version,
     locale,
     footerDate,
+    timeZone,
   });
 
   if ("error" in model) {
@@ -1196,6 +1204,7 @@ export async function readTimesheetMonthAction(input: {
   | {
       ok: true;
       employeeName: string;
+      timeZone: string;
       groups: TimesheetDayGroup[];
       signed: { scopeKey: string; version: number; createdAt: string; signingMethod: string | null }[];
     }
@@ -1215,6 +1224,7 @@ export async function readTimesheetMonthAction(input: {
   return {
     ok: true,
     employeeName: `${auth.employee.first_name} ${auth.employee.last_name}`.trim(),
+    timeZone: await loadTenantTimeZone(supabase, auth.employee.tenant_id),
     groups,
     signed: (data ?? []).map((row) => ({
       scopeKey: String(row.scope_key),

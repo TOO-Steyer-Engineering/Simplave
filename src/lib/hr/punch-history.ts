@@ -31,7 +31,12 @@ export type PunchHistoryWeek = {
   days: PunchHistoryDay[];
 };
 
-function localTime(ms: number): string {
+function localTime(ms: number, timeZone?: string): string {
+  if (timeZone) {
+    return new Intl.DateTimeFormat("de-DE", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone }).format(
+      new Date(ms),
+    );
+  }
   const d = new Date(ms);
   return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 }
@@ -46,6 +51,8 @@ export function buildPunchHistory(
   segments: readonly PunchHistorySegmentInput[],
   projectLabel: (projectId: string) => string,
   nowMs: number = Date.now(),
+  /** Zeitzone für Beginn/Ende; ohne Angabe die Zeitzone der Laufzeit (im Browser richtig, auf dem Server UTC). */
+  timeZone?: string,
 ): PunchHistoryWeek[] {
   type DayAcc = { ms: number; start: number; end: number; projects: Set<string> };
   const days = new Map<string, DayAcc>();
@@ -76,8 +83,8 @@ export function buildPunchHistory(
     const entry: PunchHistoryDay = {
       date,
       hours: round2(day.ms / 3_600_000),
-      start: localTime(day.start),
-      end: localTime(day.end),
+      start: localTime(day.start, timeZone),
+      end: localTime(day.end, timeZone),
       breakMinutes: Math.round((breaks.get(date) ?? 0) / 60_000),
       projects: [...day.projects],
     };

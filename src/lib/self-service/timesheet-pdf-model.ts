@@ -41,10 +41,12 @@ export type BuildTimesheetPdfModelInput = {
   version: number | null;
   locale: string;
   footerDate: string;
+  /** Zeitzone der Firma (IANA); ohne sie würde in der Zeitzone des Servers (UTC) formatiert. */
+  timeZone?: string;
 };
 
-function formatTimeLabel(iso: string, locale: string): string {
-  return new Date(iso).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
+function formatTimeLabel(iso: string, locale: string, timeZone?: string): string {
+  return new Date(iso).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", timeZone });
 }
 
 function formatPauseLabel(breakMinutes: number, locale: string): string {
@@ -76,6 +78,7 @@ export function buildTimesheetPdfModel(
     version,
     locale,
     footerDate,
+    timeZone,
   } = input;
 
   if (scope === "customer" && customerId === "") {
@@ -106,8 +109,8 @@ export function buildTimesheetPdfModel(
             workDate: day.workDate,
             weekdayLabel,
             projectLabel: project.projectLabel,
-            startLabel: formatTimeLabel(line.startedAt, locale),
-            endLabel: line.endedAt ? formatTimeLabel(line.endedAt, locale) : "",
+            startLabel: formatTimeLabel(line.startedAt, locale, timeZone),
+            endLabel: line.endedAt ? formatTimeLabel(line.endedAt, locale, timeZone) : "",
             pauseLabel: formatPauseLabel(line.breakMinutes, locale),
             hoursLabel: formatHoursLabel(line.netHours, locale),
             comment: line.note ?? "",

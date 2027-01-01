@@ -245,6 +245,7 @@ const SIDEBAR_NAV_HOVER_BY_HREF: Record<string, SidebarNavHoverI18nKeys> = {
     "settings.tasksModule.description",
   ),
   [Routes.settings.integrations.email]: H("nav.email", "nav.hover.emailIntegration"),
+  [Routes.settings.integrations.claude]: H("mcp.settings.navTitle", "mcp.settings.intro"),
 
   // Einstellungen — Systemstatus
   [Routes.settings.dataHosting.database]: H("nav.dataHostingDatabase", "nav.hover.dataHostingDatabase"),

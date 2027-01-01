@@ -525,6 +525,7 @@ export const ADMIN_ALLGEMEIN_SECTIONS = [
   "notifications",
   "security",
   "documents",
+  "claude",
 ] as const;
 export type AdminAllgemeinSection = (typeof ADMIN_ALLGEMEIN_SECTIONS)[number];
 export const DEFAULT_ADMIN_ALLGEMEIN_SECTION: AdminAllgemeinSection = "locale";
@@ -535,6 +536,7 @@ export const ADMIN_ALLGEMEIN_SECTION_ROUTES: Record<AdminAllgemeinSection, strin
   notifications: Routes.settings.app.notifications,
   security: Routes.settings.app.security,
   documents: Routes.settings.modules.documents,
+  claude: Routes.settings.integrations.claude,
 };
 
 export const ADMIN_ALLGEMEIN_SECTION_LABEL_KEYS: Record<AdminAllgemeinSection, string> = {
@@ -543,6 +545,7 @@ export const ADMIN_ALLGEMEIN_SECTION_LABEL_KEYS: Record<AdminAllgemeinSection, s
   notifications: "nav.notifications",
   security: "security.navLabel",
   documents: "nav.documentsPlatform",
+  claude: "mcp.settings.navTitle",
 };
 
 /** Unterseiten Admin → Unternehmen. */

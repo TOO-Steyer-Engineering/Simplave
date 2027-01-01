@@ -16,6 +16,7 @@ import SettingsDesignPage from "@/app/(main)/settings/app/design/page";
 import SettingsNotificationsPage from "@/app/(main)/settings/app/notifications/page";
 import SettingsSecurityPage from "@/app/(main)/settings/app/security/page";
 import DocumentsModuleSettingsPage from "@/app/(main)/settings/modules/documents/page";
+import ClaudeSettingsPage from "@/app/(main)/settings/integrations/claude/page";
 import CompanyProfilePage from "../profile/page";
 import CompanyLocationsPage from "../locations/page";
 import CompanyLegalEntitiesPage from "../legal-entities/page";
@@ -44,6 +45,8 @@ async function renderAdminPanel(
           return <SettingsSecurityPage searchParams={embedded as never} />;
         case "documents":
           return <DocumentsModuleSettingsPage />;
+        case "claude":
+          return <ClaudeSettingsPage />;
         case "locale":
         default:
           return <SettingsLocalePage />;

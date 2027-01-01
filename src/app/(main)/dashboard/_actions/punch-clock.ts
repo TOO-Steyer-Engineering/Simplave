@@ -6,6 +6,7 @@ import { Routes } from "@/lib/routes";
 import { requireRequestAccessContext } from "@/lib/server/request-context";
 import { resolveEmployeeId } from "@/lib/hr/resolve-employee";
 import { buildPunchHistory, type PunchHistoryWeek } from "@/lib/hr/punch-history";
+import { DEFAULT_TENANT_TIME_ZONE, loadTenantTimeZone } from "@/lib/hr/tenant-timezone.server";
 import {
   mapPunchState,
   type PunchProject,
@@ -202,5 +203,17 @@ export async function getPunchHistory(weeks = 8): Promise<PunchHistoryResult> {
   const labels = new Map(
     (projectRows ?? []).map((p) => [p.id as string, p.code ? `${p.code} · ${p.name}` : String(p.name)]),
   );
-  return { ok: true, weeks: buildPunchHistory(rows, (id) => labels.get(id) ?? ""), employeeId };
+  const { data: employeeRow } = await supabase
+    .from("hr_core_employees")
+    .select("tenant_id")
+    .eq("id", employeeId)
+    .maybeSingle();
+  const timeZone = employeeRow?.tenant_id
+    ? await loadTenantTimeZone(supabase, String(employeeRow.tenant_id))
+    : DEFAULT_TENANT_TIME_ZONE;
+  return {
+    ok: true,
+    weeks: buildPunchHistory(rows, (id) => labels.get(id) ?? "", Date.now(), timeZone),
+    employeeId,
+  };
 }

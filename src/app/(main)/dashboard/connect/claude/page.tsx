@@ -88,7 +88,7 @@ export default async function ConnectClaudePage({ searchParams }: Props) {
         <div className="mt-6 space-y-3">
           <p className="text-sm font-medium">{t("mcp.connect.disabled")}</p>
           {company?.isAdmin ? (
-            <Link className="ui-link text-sm" href="/settings/integrations/claude">
+            <Link className="ui-link text-sm" href="/company/overview?tab=allgemein&section=claude">
               {t("mcp.connect.openSettings")}
             </Link>
           ) : (

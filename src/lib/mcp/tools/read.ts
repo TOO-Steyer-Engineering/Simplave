@@ -192,6 +192,9 @@ export const getTimesheet: McpTool = {
 
     const totals = new Map<string, { customer_id: string; customer: string; projects: Map<string, { project: string; hours: number; days: Set<string> }> }>();
     const entries: unknown[] = [];
+    // Uhrzeiten wie im Stundenzettel: in der Zeitzone der Firma, nicht in UTC.
+    const clock = new Intl.DateTimeFormat("de-DE", { hour: "2-digit", minute: "2-digit", timeZone: res.timeZone });
+    const localTime = (iso: string | null | undefined) => (iso ? clock.format(new Date(iso)) : null);
     for (const day of res.groups) {
       for (const c of day.customers) {
         if (customerFilter && c.customerId !== customerFilter) continue;
@@ -209,8 +212,8 @@ export const getTimesheet: McpTool = {
               date: day.workDate,
               customer: t.customer,
               project: p.projectLabel,
-              start: l.startedAt,
-              end: l.endedAt,
+              start: localTime(l.startedAt),
+              end: localTime(l.endedAt),
               break_minutes: l.breakMinutes,
               hours: l.running ? null : l.netHours,
               note: l.note,
@@ -226,6 +229,7 @@ export const getTimesheet: McpTool = {
     });
     return {
       employee: res.employeeName,
+      time_zone: res.timeZone,
       period: `${year}-${String(month).padStart(2, "0")}`,
       total_hours: round(summary.reduce((s, c) => s + c.hours, 0)),
       by_customer: summary,
