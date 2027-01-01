@@ -8,12 +8,13 @@ import {
   requireServiceDatabaseRuntimeConfig,
 } from "./runtime.server";
 import { resolveSelfHostedDirectFetch } from "./self-hosted-fetch.server";
+import { getDelegatedClient } from "./delegated-session.server";
 
 async function resolveServerFetch(): Promise<typeof fetch | undefined> {
   return (await resolveSelfHostedDirectFetch()) ?? undefined;
 }
 
-export const createClient = cache(async function createClient() {
+async function createCookieClient() {
   const cookieStore = await cookies();
   const config = await requirePublicDatabaseRuntimeConfig();
   const serverFetch = await resolveServerFetch();
@@ -39,9 +40,20 @@ export const createClient = cache(async function createClient() {
       },
     }
   );
+}
+
+type CookieClient = Awaited<ReturnType<typeof createCookieClient>>;
+
+export const createClient = cache(async function createClient(): Promise<CookieClient> {
+  // Anfrage im Namen einer Person ohne Browser-Sitzung (Claude über MCP).
+  const delegated = getDelegatedClient();
+  if (delegated) return delegated as unknown as CookieClient;
+  return createCookieClient();
 });
 
 export const createOptionalClient = cache(async function createOptionalClient() {
+  const delegated = getDelegatedClient();
+  if (delegated) return delegated as unknown as CookieClient;
   const config = await getPublicDatabaseRuntimeConfig();
   if (!config) return null;
 

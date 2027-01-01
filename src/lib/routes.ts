@@ -360,6 +360,7 @@ export const Routes = {
       email: "/settings/integrations/email",
       importExport: "/settings/integrations/import-export",
       api: "/settings/integrations/api",
+      claude: "/settings/integrations/claude",
       automations: "/settings/integrations/automations",
       automationsRuns: "/settings/integrations/automations/runs",
       automationsExpert: "/settings/integrations/automations/expert",

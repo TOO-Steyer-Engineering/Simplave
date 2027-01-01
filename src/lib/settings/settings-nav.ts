@@ -165,17 +165,20 @@ export function settingsAccessNavSubitemLabelKey(href: string): string {
 export const SETTINGS_NAV_FUNCTIONS_ORDER = [
   Routes.settings.access,
   Routes.settings.integrations.email,
+  Routes.settings.integrations.claude,
 ] as const;
 
 export const SETTINGS_NAV_FUNCTIONS_PATH_PREFIX = [
   ...SETTINGS_NAV_ACCESS_PATH_PREFIX,
   Routes.settings.integrations.email,
+  Routes.settings.integrations.claude,
 ] as const;
 
 export function settingsFunctionsNavSubitemLabelKey(href: string): string {
   const map: Record<string, string> = {
     [Routes.settings.access]: "settings.access.navTitle",
     [Routes.settings.integrations.email]: "nav.email",
+    [Routes.settings.integrations.claude]: "mcp.settings.navTitle",
   };
   return map[href] ?? href;
 }

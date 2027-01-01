@@ -1183,3 +1183,44 @@ export async function deleteStoredSignatureAction(
     .remove([employeeStoredSignaturePath(auth.employee.tenant_id, employeeId)]);
   return error ? { ok: false, code: "STORAGE_FAILED" } : { ok: true };
 }
+
+/**
+ * Stundeneinträge eines Monats lesen (eigene oder, mit Personal-Rechten, die anderer Personen der
+ * Firma), dazu die unterschriebenen Fassungen je Kunde. Für die Claude-Anbindung.
+ */
+export async function readTimesheetMonthAction(input: {
+  employeeId: string;
+  periodYear: number;
+  periodMonth: number;
+}): Promise<
+  | {
+      ok: true;
+      employeeName: string;
+      groups: TimesheetDayGroup[];
+      signed: { scopeKey: string; version: number; createdAt: string; signingMethod: string | null }[];
+    }
+  | { ok: false; code: TimesheetActionError }
+> {
+  const supabase = await createClient();
+  const auth = await assertCanWriteTimesheet(supabase, input.employeeId);
+  if (!auth.ok) return { ok: false, code: auth.code };
+  const groups = await loadMonthGroups(supabase, input.employeeId, input.periodYear, input.periodMonth);
+  const { data } = await supabase
+    .from("hr_customer_timesheets")
+    .select("scope_key, version, created_at, signing_method")
+    .eq("employee_id", input.employeeId)
+    .eq("period_year", input.periodYear)
+    .eq("period_month", input.periodMonth)
+    .order("version", { ascending: false });
+  return {
+    ok: true,
+    employeeName: `${auth.employee.first_name} ${auth.employee.last_name}`.trim(),
+    groups,
+    signed: (data ?? []).map((row) => ({
+      scopeKey: String(row.scope_key),
+      version: Number(row.version),
+      createdAt: String(row.created_at),
+      signingMethod: (row.signing_method as string | null) ?? null,
+    })),
+  };
+}

@@ -49,6 +49,7 @@ describe("SETTINGS_NAV_FUNCTIONS_ORDER", () => {
     expect([...SETTINGS_NAV_FUNCTIONS_ORDER]).toEqual([
       Routes.settings.access,
       Routes.settings.integrations.email,
+      Routes.settings.integrations.claude,
     ]);
     expect([...SETTINGS_NAV_FUNCTIONS_PATH_PREFIX]).not.toContain(Routes.settings.modules.tasks);
   });
