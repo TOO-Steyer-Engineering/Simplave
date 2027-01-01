@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { useI18n } from "@/i18n/I18nProvider";
 import type { TimesheetScope } from "@/lib/self-service/timesheet-scope";
 import { uploadSignedTimesheetPaperAction } from "./actions";
+import { browserTimeZone } from "@/lib/regional/browser-time-zone";
 
 const TS = "selfService.timesheet";
 
@@ -74,6 +75,7 @@ export function TimesheetPaperUploadDialog({
         fileBase64: base64,
         mimeType: file.type || "application/pdf",
         filename: file.name,
+        timeZone: browserTimeZone(),
       });
 
       if (!result.ok) {

@@ -177,6 +177,11 @@ export const getTimesheet: McpTool = {
       year: { type: "integer", minimum: 2000, maximum: 2100 },
       month: { type: "integer", minimum: 1, maximum: 12 },
       customer_id: { type: "string", description: "Only entries for this customer" },
+      time_zone: {
+        type: "string",
+        description:
+          "IANA time zone for start/end (e.g. Europe/Berlin). Use the user's own time zone if you know it; times are entered in the user's local time. Without it start/end are UTC.",
+      },
     },
     required: ["employee_id", "year", "month"],
     additionalProperties: false,
@@ -187,13 +192,24 @@ export const getTimesheet: McpTool = {
     const year = reqInt(args, "year", 2000, 2100);
     const month = reqInt(args, "month", 1, 12);
     const customerFilter = optUuid(args, "customer_id");
+    const requestedZone = optString(args, "time_zone", 64);
     const res = await readTimesheetMonthAction({ employeeId, periodYear: year, periodMonth: month });
     if (!res.ok) throw new McpToolError(`Timesheet not available (${res.code}).`);
 
     const totals = new Map<string, { customer_id: string; customer: string; projects: Map<string, { project: string; hours: number; days: Set<string> }> }>();
     const entries: unknown[] = [];
-    // Uhrzeiten wie im Stundenzettel: in der Zeitzone der Firma, nicht in UTC.
-    const clock = new Intl.DateTimeFormat("de-DE", { hour: "2-digit", minute: "2-digit", timeZone: res.timeZone });
+    // Uhrzeiten werden in der Ortszeit des Nutzers eingetragen (Browser). Ohne bekannte Zone
+    // liefern wir UTC und sagen das dazu, statt eine falsche Zone zu raten.
+    let zone = "UTC";
+    if (requestedZone) {
+      try {
+        new Intl.DateTimeFormat("en", { timeZone: requestedZone });
+        zone = requestedZone;
+      } catch {
+        throw new McpToolError(`Unknown time zone: ${requestedZone}`);
+      }
+    }
+    const clock = new Intl.DateTimeFormat("de-DE", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: zone });
     const localTime = (iso: string | null | undefined) => (iso ? clock.format(new Date(iso)) : null);
     for (const day of res.groups) {
       for (const c of day.customers) {
@@ -229,7 +245,8 @@ export const getTimesheet: McpTool = {
     });
     return {
       employee: res.employeeName,
-      time_zone: res.timeZone,
+      time_zone: zone,
+      company_time_zone: res.timeZone,
       period: `${year}-${String(month).padStart(2, "0")}`,
       total_hours: round(summary.reduce((s, c) => s + c.hours, 0)),
       by_customer: summary,

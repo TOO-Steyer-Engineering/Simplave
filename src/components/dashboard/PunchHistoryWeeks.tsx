@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { formatCompactDay, formatWeekRange } from "@/lib/self-service/timesheet-weeks";
 import { getPunchHistory } from "@/app/(main)/dashboard/_actions/punch-clock";
 import { QuickTimeEntryDialog } from "@/app/(main)/dashboard/self-service/timetracking/QuickTimeEntryDialog";
+import { browserTimeZone } from "@/lib/regional/browser-time-zone";
 
 function formatHours(hours: number, locale: string): string {
   return hours.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -33,7 +34,7 @@ export function PunchHistoryWeeks({ className }: { className?: string }) {
   const load = useCallback(() => {
     startTransition(async () => {
       try {
-        const res = await getPunchHistory(8);
+        const res = await getPunchHistory(8, browserTimeZone());
         if (res.ok) {
           setWeeks(res.weeks);
           setEmployeeId(res.employeeId);

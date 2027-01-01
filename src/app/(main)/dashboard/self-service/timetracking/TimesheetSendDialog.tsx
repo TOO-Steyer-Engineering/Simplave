@@ -20,6 +20,7 @@ import {
   saveTimesheetRecipientAction,
   type PreparedTimesheetSend,
 } from "./actions";
+import { browserTimeZone } from "@/lib/regional/browser-time-zone";
 
 const TS = "selfService.timesheet";
 const RECIPIENT_KEY = "simplave.timesheet.recipient.";
@@ -132,7 +133,7 @@ export function TimesheetSendDialog({
     setRecipientName(local?.name ?? "");
     setKeep(true);
     let cancelled = false;
-    void prepareTimesheetSendAction(target).then((res) => {
+    void prepareTimesheetSendAction({ ...target, timeZone: browserTimeZone() }).then((res) => {
       if (cancelled) return;
       if (!res.ok) {
         appToast.error(t(res.code === "NO_LINES" ? `${TS}.errors.noLines` : `${TS}.errors.pdfFailed`));
@@ -148,7 +149,7 @@ export function TimesheetSendDialog({
       }
     });
     // PDF vorladen: iOS erlaubt das Teilen nur direkt nach dem Tippen.
-    void downloadTimesheetPdfAction(target).then((res) => {
+    void downloadTimesheetPdfAction({ ...target, timeZone: browserTimeZone() }).then((res) => {
       if (!cancelled && res.ok) setFile(base64ToFile(res.base64, res.filename));
     });
     return () => {

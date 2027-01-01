@@ -6,7 +6,7 @@ import { Routes } from "@/lib/routes";
 import { requireRequestAccessContext } from "@/lib/server/request-context";
 import { resolveEmployeeId } from "@/lib/hr/resolve-employee";
 import { buildPunchHistory, type PunchHistoryWeek } from "@/lib/hr/punch-history";
-import { DEFAULT_TENANT_TIME_ZONE, loadTenantTimeZone } from "@/lib/hr/tenant-timezone.server";
+import { DEFAULT_TENANT_TIME_ZONE, loadTenantTimeZone, validTimeZone } from "@/lib/hr/tenant-timezone.server";
 import {
   mapPunchState,
   type PunchProject,
@@ -168,7 +168,7 @@ export type PunchHistoryResult =
   | { ok: false; error: string };
 
 /** Eigene Stempelzeiten der letzten Wochen als KW-Liste mit Summen (Verlauf im Stempel-Widget). */
-export async function getPunchHistory(weeks = 8): Promise<PunchHistoryResult> {
+export async function getPunchHistory(weeks = 8, timeZone?: string): Promise<PunchHistoryResult> {
   const ctx = await requireEmployee();
   if (!ctx.ok) return ctx;
   const { supabase, employeeId } = ctx;
@@ -208,12 +208,15 @@ export async function getPunchHistory(weeks = 8): Promise<PunchHistoryResult> {
     .select("tenant_id")
     .eq("id", employeeId)
     .maybeSingle();
-  const timeZone = employeeRow?.tenant_id
-    ? await loadTenantTimeZone(supabase, String(employeeRow.tenant_id))
-    : DEFAULT_TENANT_TIME_ZONE;
+  // Zeitzone des Browsers (dort wird eingetragen und angezeigt), sonst die der Firma.
+  const zone =
+    validTimeZone(timeZone) ??
+    (employeeRow?.tenant_id
+      ? await loadTenantTimeZone(supabase, String(employeeRow.tenant_id))
+      : DEFAULT_TENANT_TIME_ZONE);
   return {
     ok: true,
-    weeks: buildPunchHistory(rows, (id) => labels.get(id) ?? "", Date.now(), timeZone),
+    weeks: buildPunchHistory(rows, (id) => labels.get(id) ?? "", Date.now(), zone),
     employeeId,
   };
 }

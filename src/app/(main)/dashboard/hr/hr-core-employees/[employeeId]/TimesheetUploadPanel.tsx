@@ -11,6 +11,7 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { createClient as createSupabaseClient } from "@/lib/database/browser";
 import type { TimesheetScope } from "@/lib/self-service/timesheet-scope";
 import { uploadSignedTimesheetPaperAction } from "@/app/(main)/dashboard/self-service/timetracking/actions";
+import { browserTimeZone } from "@/lib/regional/browser-time-zone";
 
 const TS = "selfService.timesheet";
 
@@ -78,6 +79,7 @@ export function TimesheetUploadPanel({ employeeId }: Props) {
         fileBase64: base64,
         mimeType: file.type || "application/pdf",
         filename: file.name,
+        timeZone: browserTimeZone(),
       });
 
       if (!result.ok) {

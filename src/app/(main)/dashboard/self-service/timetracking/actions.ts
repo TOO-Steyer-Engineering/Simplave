@@ -12,7 +12,7 @@ import { formatWorkLineLabel } from "@/lib/projects/project-work-lines";
 import { fingerprintCustomerMonth } from "@/lib/self-service/timesheet-fingerprint";
 import { buildTimesheetPdfModel, type TimesheetPdfModel } from "@/lib/self-service/timesheet-pdf-model";
 import { renderTimesheetPdf, type TimesheetPdfLetterhead } from "@/lib/self-service/timesheet-pdf";
-import { loadTenantTimeZone } from "@/lib/hr/tenant-timezone.server";
+import { loadTenantTimeZone, resolveTimeTrackingTimeZone } from "@/lib/hr/tenant-timezone.server";
 import {
   decodeSignaturePngBase64,
   isBlankSignaturePng,
@@ -183,7 +183,7 @@ function monthDateRange(year: number, month: number): { start: string; end: stri
 
 function projectLabel(project: ProjectRow | undefined): string | null {
   if (!project) return null;
-  return `${project.code}: ${project.name}`;
+  return project.code ? `${project.code}: ${project.name}` : project.name;
 }
 
 function mapSegments(
@@ -434,6 +434,8 @@ async function buildLiveModel(
   periodYear: number,
   periodMonth: number,
   version: number | null,
+  /** Zeitzone des Browsers; ohne Angabe die der Firma. */
+  requestedTimeZone?: string,
 ): Promise<BuildModelResult> {
   const scopeAssert = assertTimesheetScopeInput(scope, customerId);
   if (!scopeAssert.ok) return { ok: false, code: scopeAssert.code };
@@ -451,7 +453,7 @@ async function buildLiveModel(
   const groups = await loadMonthGroups(supabase, employee.id, periodYear, periodMonth);
   const employeeName = `${employee.first_name} ${employee.last_name}`.trim();
   const { locale } = await getServerTranslator(employee.tenant_id);
-  const timeZone = await loadTenantTimeZone(supabase, employee.tenant_id);
+  const timeZone = await resolveTimeTrackingTimeZone(supabase, employee.tenant_id, requestedTimeZone);
   const footerDate = new Date().toLocaleDateString(locale, {
     day: "2-digit",
     month: "2-digit",
@@ -581,6 +583,8 @@ export async function downloadTimesheetPdfAction(input: {
   customerId: string | null;
   periodYear: number;
   periodMonth: number;
+  /** Zeitzone des Browsers (IANA) für die Uhrzeiten im PDF. */
+  timeZone?: string;
 }): Promise<
   | { ok: true; filename: string; base64: string }
   | { ok: false; code: TimesheetActionError }
@@ -599,6 +603,7 @@ export async function downloadTimesheetPdfAction(input: {
       input.periodYear,
       input.periodMonth,
       null,
+      input.timeZone,
     );
   } catch {
     return { ok: false, code: "PDF_FAILED" };
@@ -631,6 +636,8 @@ export async function signTimesheetAction(input: {
   customerId: string | null;
   periodYear: number;
   periodMonth: number;
+  /** Zeitzone des Browsers (IANA) für die Uhrzeiten im PDF. */
+  timeZone?: string;
   customerPngBase64: string;
   /** Leer: hinterlegte Unterschrift des Mitarbeiters verwenden. */
   employeePngBase64: string;
@@ -689,6 +696,7 @@ export async function signTimesheetAction(input: {
       input.periodYear,
       input.periodMonth,
       nextVersion,
+      input.timeZone,
     );
   } catch {
     return { ok: false, code: "INSERT_FAILED" };
@@ -796,6 +804,8 @@ export async function uploadSignedTimesheetPaperAction(input: {
   customerId: string | null;
   periodYear: number;
   periodMonth: number;
+  /** Zeitzone des Browsers (IANA) für die Uhrzeiten im PDF. */
+  timeZone?: string;
   fileBase64: string;
   mimeType: string;
   filename?: string;
@@ -849,6 +859,7 @@ export async function uploadSignedTimesheetPaperAction(input: {
       input.periodYear,
       input.periodMonth,
       nextVersion,
+      input.timeZone,
     );
   } catch {
     return { ok: false, code: "INSERT_FAILED" };
@@ -1072,6 +1083,8 @@ export async function prepareTimesheetSendAction(input: {
   customerId: string | null;
   periodYear: number;
   periodMonth: number;
+  /** Zeitzone des Browsers (IANA) für die Uhrzeiten im PDF. */
+  timeZone?: string;
 }): Promise<PreparedTimesheetSend | { ok: false; code: TimesheetActionError }> {
   const supabase = await createClient();
   const auth = await assertCanWriteTimesheet(supabase, input.employeeId);
@@ -1087,6 +1100,7 @@ export async function prepareTimesheetSendAction(input: {
       input.periodYear,
       input.periodMonth,
       null,
+      input.timeZone,
     );
   } catch {
     return { ok: false, code: "PDF_FAILED" };

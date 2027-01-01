@@ -81,3 +81,32 @@ describe("Uhrzeiten in der Zeitzone der Firma", () => {
     expect(weeks[0].days[0].end).toBe("18:00");
   });
 });
+
+describe("Zeitzone aus dem Browser", () => {
+  it("nimmt die Zone des Browsers vor der Firmenzone", async () => {
+    const { resolveTimeTrackingTimeZone } = await import("@/lib/hr/tenant-timezone.server");
+    const rpc = async () => ({ data: "Asia/Almaty" });
+    const supabase = { rpc } as never;
+    expect(await resolveTimeTrackingTimeZone(supabase, "t1", "Europe/Berlin")).toBe("Europe/Berlin");
+    expect(await resolveTimeTrackingTimeZone(supabase, "t1", undefined)).toBe("Asia/Almaty");
+    expect(await resolveTimeTrackingTimeZone(supabase, "t1", "Nicht/Echt")).toBe("Asia/Almaty");
+  });
+
+  it("Almaty-Firma, Eintrag in Deutschland: mit Browserzone stimmen die Zeiten", () => {
+    const model = buildTimesheetPdfModel({
+      groups: groupSegmentsByDayCustomerProject([work]),
+      scope: "customer",
+      customerId: "c1",
+      employeeName: "Erika Beispiel",
+      customerName: "Kunde A",
+      periodYear: 2026,
+      periodMonth: 12,
+      version: 1,
+      locale: "de",
+      footerDate: "31.12.2026",
+      timeZone: "Europe/Berlin",
+    });
+    if ("error" in model) throw new Error(model.error);
+    expect(`${model.lines[0].startLabel}–${model.lines[0].endLabel}`).toBe("06:30–18:00");
+  });
+});

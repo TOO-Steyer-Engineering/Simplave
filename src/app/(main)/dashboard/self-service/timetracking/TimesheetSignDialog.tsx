@@ -14,6 +14,7 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { getStoredSignatureAction, signTimesheetAction } from "./actions";
+import { browserTimeZone } from "@/lib/regional/browser-time-zone";
 
 const TS = "selfService.timesheet";
 
@@ -205,6 +206,7 @@ export function TimesheetSignDialog({
         employeePngBase64: employeePng,
         customerSignerName: signerName,
         rememberEmployeeSignature: !withStored && rememberMine,
+        timeZone: browserTimeZone(),
       });
       if (!result.ok) {
         const code = result.code;

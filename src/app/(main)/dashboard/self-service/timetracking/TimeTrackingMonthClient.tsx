@@ -68,6 +68,7 @@ import {
 } from "./actions";
 import type { TimesheetScope } from "@/lib/self-service/timesheet-scope";
 import { formatCompactDay, formatWeekRange, groupDaysByIsoWeek } from "@/lib/self-service/timesheet-weeks";
+import { browserTimeZone } from "@/lib/regional/browser-time-zone";
 
 const TS = "selfService.timesheet";
 
@@ -663,6 +664,7 @@ export function TimeTrackingMonthClient({ employeeId }: { employeeId: string }) 
         customerId: exportCustomerId,
         periodYear,
         periodMonth,
+        timeZone: browserTimeZone(),
       });
       if (!result.ok) {
         if (result.code === "NO_LINES") {
