@@ -9,6 +9,7 @@ import { addFinanceInvoiceLineItem, deleteFinanceInvoiceLineItem } from "@/lib/f
 import { financeDocumentMailFiles } from "@/lib/finance/document-mail-files.server";
 import { requireMailAccountSend } from "@/lib/mail/account-access.server";
 import { createAndQueueMail, type SendRecipient } from "@/lib/mail/send";
+import { renderTemplateAttachment, type TemplateAttachmentRef } from "@/lib/templates/html-template-pdf.server";
 
 import { optBool, optDate, optNumber, optString, optUuid, reqArray, reqString, reqUuid, requireConfirmed } from "../args";
 import { McpToolError, type McpTool, type McpToolContext } from "../tool-types";
@@ -243,11 +244,30 @@ function parseRecipients(args: Record<string, unknown>, key: string, required: b
   });
 }
 
+function parseTemplateAttachments(args: Record<string, unknown>): TemplateAttachmentRef[] {
+  const raw = args.template_attachments;
+  if (raw === undefined || raw === null) return [];
+  if (!Array.isArray(raw) || raw.length > 5) throw new McpToolError("template_attachments must be a list of at most 5 entries.");
+  return raw.map((item, i) => {
+    if (!item || typeof item !== "object") throw new McpToolError(`template_attachments[${i}] must be an object.`);
+    const entry = item as Record<string, unknown>;
+    const values = entry.values;
+    if (values !== undefined && (typeof values !== "object" || values === null || Array.isArray(values))) {
+      throw new McpToolError(`template_attachments[${i}].values must be an object.`);
+    }
+    return {
+      template_id: reqUuid(entry, "template_id"),
+      values: (values as Record<string, unknown> | undefined) ?? {},
+      file_name: optString(entry, "file_name", 120) ?? undefined,
+    };
+  });
+}
+
 export const createMailDraft: McpTool = {
   name: "create_mail_draft",
   title: "Create mail draft",
   description: [
-    "Creates a mail DRAFT in Simplave (not sent). Optionally attaches an invoice as PDF (invoice_id) and also places the draft in the real mailbox's Drafts folder (save_to_mailbox, default true) so the user can review it in Outlook or on the phone.",
+    "Creates a mail DRAFT in Simplave (not sent). Optionally attaches an invoice as PDF (invoice_id) and filled document templates as PDF (template_attachments; check values with fill_document_template first), and also places the draft in the real mailbox's Drafts folder (save_to_mailbox, default true) so the user can review it in Outlook or on the phone.",
     "Create it after the invoice is final; the PDF is rendered now.",
     "Use prepare_invoice_mail for the usual text and the mailbox id.",
   ].join(" "),
@@ -260,6 +280,21 @@ export const createMailDraft: McpTool = {
       subject: { type: "string" },
       body_text: { type: "string" },
       invoice_id: { type: "string", description: "Attach this invoice as PDF" },
+      template_attachments: {
+        type: "array",
+        maxItems: 5,
+        description: "Document templates to fill and attach as PDF",
+        items: {
+          type: "object",
+          properties: {
+            template_id: { type: "string" },
+            values: { type: "object", description: "Placeholder name → value; lists as arrays of objects" },
+            file_name: { type: "string", description: "e.g. Leistungsnachweis_2027-01.pdf" },
+          },
+          required: ["template_id"],
+          additionalProperties: false,
+        },
+      },
       save_to_mailbox: { type: "boolean" },
     },
     required: ["mailbox_id", "to", "subject", "body_text"],
@@ -279,8 +314,21 @@ export const createMailDraft: McpTool = {
     const role = await requireMailAccountSend(ctx.supabase, accountId);
     if (role instanceof Response) throw new McpToolError("The user may not send from this mailbox.");
 
+    const templateRefs = parseTemplateAttachments(args);
+
     const files = invoiceId ? await financeDocumentMailFiles(ctx.supabase, [{ kind: "invoice", id: invoiceId }]) : [];
     if (files instanceof Response) throw new McpToolError("The invoice PDF could not be attached.");
+    const templateFiles: { file_name: string; format: "pdf" | "html"; missing: string[] }[] = [];
+    for (const ref of templateRefs) {
+      let rendered;
+      try {
+        rendered = await renderTemplateAttachment(ctx.supabase, ref);
+      } catch (e) {
+        throw new McpToolError(`Template ${ref.template_id}: ${e instanceof Error ? e.message : "could not be rendered"}`);
+      }
+      files.push(rendered.file);
+      templateFiles.push({ file_name: rendered.file.filename, format: rendered.format, missing: rendered.missing });
+    }
 
     let messageId: string;
     try {
@@ -298,6 +346,14 @@ export const createMailDraft: McpTool = {
       message_id: messageId,
       status: "draft",
       attached_invoice_id: invoiceId,
+      ...(templateFiles.length
+        ? {
+            attached_templates: templateFiles,
+            ...(templateFiles.some((f) => f.format === "html")
+              ? { note: "The PDF service is not available; the filled template was attached as an HTML file." }
+              : {}),
+          }
+        : {}),
       saved_to_mailbox: mailbox,
       open_in_simplave: "/dashboard/mail",
     };
