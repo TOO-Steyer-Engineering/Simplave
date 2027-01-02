@@ -18225,6 +18225,21 @@ const es = {
     },
   },
 
+  timeReminder: {
+    title: "Registra tu jornada",
+    body: "¿De qué hora a qué hora trabajaste hoy? Regístralo en un momento.",
+    bodyWithEarlier: "¿De qué hora a qué hora trabajaste hoy? Además faltan {count} días laborables anteriores.",
+    settingsTitle: "Recordatorio diario de la jornada",
+    settingsHint: "Si en un día laborable no hay nada registrado a la hora elegida, Simplave te lo recuerda (push y aviso). Las vacaciones y los días libres de tu horario no cuentan.",
+    claudeHint: "¿Conectado con Claude? Si Claude ya te preguntó o registró una hora ese día, Simplave no avisa.",
+    enabled: "Recordármelo cada día",
+    time: "Hora",
+    timeZone: "Zona horaria: {zone}",
+    save: "Guardar",
+    saved: "Guardado.",
+    saveFailed: "No se pudo guardar.",
+    noEmployee: "El recordatorio requiere un perfil de empleado en esta empresa.",
+  },
   siteReport: {
     todaySent: "Ver el parte de hoy (enviado)",
     todayContinue: "Seguir con el parte de hoy",

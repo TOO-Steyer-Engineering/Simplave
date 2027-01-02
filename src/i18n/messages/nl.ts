@@ -18208,6 +18208,21 @@ const nl = {
     },
   },
 
+  timeReminder: {
+    title: "Werktijd invullen",
+    body: "Van hoe laat tot hoe laat heb je vandaag gewerkt? Vul het even in.",
+    bodyWithEarlier: "Van hoe laat tot hoe laat heb je vandaag gewerkt? Er ontbreken ook nog {count} eerdere werkdagen.",
+    settingsTitle: "Dagelijkse herinnering werktijd",
+    settingsHint: "Staat er op een werkdag op het gekozen tijdstip nog niets, dan herinnert Simplave je (push en melding). Verlof en vrije dagen volgens je rooster tellen niet.",
+    claudeHint: "Verbonden met Claude? Heeft Claude die dag al gevraagd of een tijd ingevuld, dan blijft Simplave stil.",
+    enabled: "Dagelijks herinneren",
+    time: "Tijd",
+    timeZone: "Tijdzone: {zone}",
+    save: "Opslaan",
+    saved: "Opgeslagen.",
+    saveFailed: "Kon niet worden opgeslagen.",
+    noEmployee: "De herinnering vereist een medewerkersprofiel in dit bedrijf.",
+  },
   siteReport: {
     todaySent: "Rapport van vandaag bekijken (verzonden)",
     todayContinue: "Rapport van vandaag verder bewerken",

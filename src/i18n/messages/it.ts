@@ -18222,6 +18222,21 @@ const it = {
     },
   },
 
+  timeReminder: {
+    title: "Registra l'orario di lavoro",
+    body: "Da che ora a che ora hai lavorato oggi? Registralo in un attimo.",
+    bodyWithEarlier: "Da che ora a che ora hai lavorato oggi? Mancano anche {count} giorni lavorativi precedenti.",
+    settingsTitle: "Promemoria giornaliero dell'orario",
+    settingsHint: "Se in un giorno lavorativo all'ora scelta non è registrato nulla, Simplave te lo ricorda (push e notifica). Ferie e giorni liberi del tuo orario non contano.",
+    claudeHint: "Collegato a Claude? Se quel giorno Claude ti ha già chiesto o ha registrato un orario, Simplave non avvisa.",
+    enabled: "Ricordamelo ogni giorno",
+    time: "Ora",
+    timeZone: "Fuso orario: {zone}",
+    save: "Salva",
+    saved: "Salvato.",
+    saveFailed: "Impossibile salvare.",
+    noEmployee: "Il promemoria richiede un profilo dipendente in questa azienda.",
+  },
   siteReport: {
     todaySent: "Vedi il rapporto di oggi (inviato)",
     todayContinue: "Continua il rapporto di oggi",

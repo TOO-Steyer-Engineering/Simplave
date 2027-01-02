@@ -18209,6 +18209,21 @@ const pl = {
     },
   },
 
+  timeReminder: {
+    title: "Wpisz czas pracy",
+    body: "Od której do której dziś pracowałeś? Wpisz to szybko.",
+    bodyWithEarlier: "Od której do której dziś pracowałeś? Brakuje też {count} wcześniejszych dni roboczych.",
+    settingsTitle: "Codzienne przypomnienie o czasie pracy",
+    settingsHint: "Jeśli w dniu roboczym do wybranej godziny nic nie jest wpisane, Simplave przypomni (push i powiadomienie). Urlop i dni wolne według grafiku się nie liczą.",
+    claudeHint: "Połączono z Claude? Jeśli Claude już tego dnia zapytał lub wpisał czas, Simplave nie przypomina.",
+    enabled: "Przypominaj codziennie",
+    time: "Godzina",
+    timeZone: "Strefa czasowa: {zone}",
+    save: "Zapisz",
+    saved: "Zapisano.",
+    saveFailed: "Nie udało się zapisać.",
+    noEmployee: "Przypomnienie wymaga profilu pracownika w tej firmie.",
+  },
   siteReport: {
     todaySent: "Zobacz dzisiejszy raport (wysłany)",
     todayContinue: "Kontynuuj dzisiejszy raport",

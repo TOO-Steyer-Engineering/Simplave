@@ -8,6 +8,8 @@ import {
   TreePageSection,
 } from "@/components/layout/tree-page";
 import { PushNotificationToggle } from "@/components/settings/PushNotificationToggle";
+import { TimeReminderSettings } from "@/components/settings/TimeReminderSettings";
+import { loadTimeReminderSettings } from "./time-reminder-actions";
 import { FinanceSteeringA11aDeliveryPreferencesForm } from "@/components/settings/FinanceSteeringA11aDeliveryPreferencesForm";
 import {
   financeSteeringFetchExternalDeliveryPreferences,
@@ -29,6 +31,8 @@ export default async function SettingsNotificationsPage() {
 
   const { data: profile } = await supabase.from("profiles").select("tenant_id").eq("id", user.id).maybeSingle();
   const tenantId = (profile as { tenant_id?: string } | null)?.tenant_id;
+
+  const timeReminder = await loadTimeReminderSettings();
 
   let prefs = null;
   let tenantEmailAllowed = true;
@@ -55,6 +59,9 @@ export default async function SettingsNotificationsPage() {
       <TreePageHeader title={t("nav.notifications")} />
       <TreePageSection>
         <PushNotificationToggle />
+      </TreePageSection>
+      <TreePageSection>
+        <TimeReminderSettings initial={timeReminder} />
       </TreePageSection>
       <TreePageSection>
         {canFinance && tenantId && prefs ? (

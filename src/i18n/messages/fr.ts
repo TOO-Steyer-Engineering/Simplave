@@ -18223,6 +18223,21 @@ const fr = {
     },
   },
 
+  timeReminder: {
+    title: "Saisir ton temps de travail",
+    body: "De quelle heure à quelle heure as-tu travaillé aujourd'hui ? Saisis-le rapidement.",
+    bodyWithEarlier: "De quelle heure à quelle heure as-tu travaillé aujourd'hui ? Il manque aussi {count} jours ouvrés précédents.",
+    settingsTitle: "Rappel quotidien du temps de travail",
+    settingsHint: "Si rien n'est saisi un jour ouvré à l'heure choisie, Simplave te le rappelle (push et notification). Les congés et les jours libres de ton planning ne comptent pas.",
+    claudeHint: "Connecté à Claude ? Si Claude t'a déjà demandé ou a saisi un temps ce jour-là, Simplave ne relance pas.",
+    enabled: "Me le rappeler chaque jour",
+    time: "Heure",
+    timeZone: "Fuseau horaire : {zone}",
+    save: "Enregistrer",
+    saved: "Enregistré.",
+    saveFailed: "Impossible d'enregistrer.",
+    noEmployee: "Le rappel nécessite un profil d'employé dans cette entreprise.",
+  },
   siteReport: {
     todaySent: "Voir le rapport du jour (envoyé)",
     todayContinue: "Continuer le rapport du jour",

@@ -50,6 +50,13 @@ export async function register() {
     }
 
     try {
+      const { startTimeEntryReminderScheduler } = await import("@/lib/hr/time-entry-reminder.server");
+      startTimeEntryReminderScheduler();
+    } catch {
+      console.warn("[time-reminder] Tägliche Erinnerung an die Arbeitszeit konnte nicht gestartet werden.");
+    }
+
+    try {
       const { startLivekitRemovalScheduler } = await import(
         "@/lib/chat/livekit-removal-scheduler.server"
       );

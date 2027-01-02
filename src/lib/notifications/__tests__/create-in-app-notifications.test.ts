@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 const sendWebPushToUsers = vi.fn().mockResolvedValue({ sent: 0, failed: 0 });
 vi.mock("@/lib/push/web-push.server", () => ({ sendWebPushToUsers }));
 
-import { createInAppNotifications } from "@/lib/notifications/create-in-app-notifications";
+import { createInAppNotifications, notificationSourceUuid } from "@/lib/notifications/create-in-app-notifications";
 
 function mockClient(existingIds: string[]) {
   const insert = vi.fn().mockResolvedValue({ error: null });
@@ -42,7 +42,8 @@ describe("createInAppNotifications", () => {
       body: "ok",
       link: "/dashboard/finance/invoices/inv-1",
       source_type: "FINANCE_PAYMENT_BOOKED",
-      source_id: "pay-1",
+      // source_id ist eine UUID-Spalte: Schlüssel ohne UUID-Form werden stabil abgebildet.
+      source_id: await notificationSourceUuid("pay-1"),
     });
     // Push nur an den Benutzer, der die Meldung wirklich neu bekommen hat.
     expect(sendWebPushToUsers).toHaveBeenLastCalledWith(["u2"], {

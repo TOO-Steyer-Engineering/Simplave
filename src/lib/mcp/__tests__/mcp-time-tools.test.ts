@@ -23,6 +23,7 @@ function fakeCtx(rpc: ReturnType<typeof vi.fn> = vi.fn(async () => ({ error: nul
   const chain: Record<string, unknown> = {};
   const self = () => chain;
   for (const m of ["select", "eq", "in", "gte", "lte", "order", "limit", "range"]) chain[m] = vi.fn(self);
+  chain.upsert = vi.fn(async () => ({ error: null }));
   chain.maybeSingle = vi.fn(async () => ({ data: { id: "11111111-1111-4111-8111-111111111111", first_name: "Max", last_name: "Muster" } }));
   return {
     supabase: { from: vi.fn(() => chain), rpc } as unknown as McpToolContext["supabase"],
@@ -49,6 +50,18 @@ describe("time tools", () => {
       }),
     );
     expect(out).toMatchObject({ start: "06:30", end: "18:00", hours: 11 });
+  });
+
+  it("notes that Claude checked in today, so Simplave's own reminder stays quiet", async () => {
+    const ctx = fakeCtx();
+    await createTimeEntry.run({ date: "2027-01-15", start: "06:30", end: "18:00", time_zone: "Europe/Berlin" }, ctx);
+    const from = ctx.supabase.from as unknown as ReturnType<typeof vi.fn>;
+    expect(from).toHaveBeenCalledWith("hr_time_entry_reminders");
+    const chain = from.mock.results[0].value as { upsert: ReturnType<typeof vi.fn> };
+    expect(chain.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({ user_id: "u1", tenant_id: "t1", last_claude_checkin_day: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/) }),
+      { onConflict: "user_id,tenant_id" },
+    );
   });
 
   it("treats an end before the start as the next day", async () => {

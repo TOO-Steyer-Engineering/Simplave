@@ -3,6 +3,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { hasHrCoreManageRole } from "@/lib/hr/hr-roles";
+import { addDays, loadApprovedLeave, loadSchedules, targetForDay } from "@/lib/hr/work-days.server";
 import { getCurrentUserRoles } from "@/lib/server/request-context";
 
 import { optInt, optString, optUuid, reqString, reqUuid, requireConfirmed } from "../args";
@@ -95,18 +96,8 @@ function localClock(ms: number, timeZone: string): string {
   );
 }
 
-function addDays(date: string, days: number): string {
-  const t = Date.parse(`${date}T00:00:00Z`) + days * 86_400_000;
-  return new Date(t).toISOString().slice(0, 10);
-}
-
 function daysBetween(from: string, to: string): number {
   return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
-}
-
-function isoWeekday(date: string): number {
-  const d = new Date(`${date}T00:00:00Z`).getUTCDay();
-  return d === 0 ? 7 : d;
 }
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
@@ -209,82 +200,26 @@ function reqRange(args: Record<string, unknown>): { from: string; to: string } {
   return { from, to };
 }
 
-type Schedule = {
-  valid_from: string;
-  valid_to: string | null;
-  weekly_target_hours: number | null;
-  work_days_per_week: number | null;
-  day_hours: (number | null)[];
-};
-
-async function loadSchedules(supabase: SupabaseClient, employeeIds: string[]): Promise<Map<string, Schedule[]>> {
-  const { data } = await supabase
-    .from("hr_core_employee_work_schedules")
-    .select(
-      "employee_id, valid_from, valid_to, weekly_target_hours, work_days_per_week, monday_hours, tuesday_hours, wednesday_hours, thursday_hours, friday_hours, saturday_hours, sunday_hours",
-    )
-    .in("employee_id", employeeIds);
-  const map = new Map<string, Schedule[]>();
-  for (const r of (data ?? []) as Record<string, unknown>[]) {
-    const num = (v: unknown) => (v === null || v === undefined ? null : Number(v));
-    const list = map.get(String(r.employee_id)) ?? [];
-    list.push({
-      valid_from: String(r.valid_from),
-      valid_to: r.valid_to ? String(r.valid_to) : null,
-      weekly_target_hours: num(r.weekly_target_hours),
-      work_days_per_week: num(r.work_days_per_week),
-      day_hours: [
-        num(r.monday_hours),
-        num(r.tuesday_hours),
-        num(r.wednesday_hours),
-        num(r.thursday_hours),
-        num(r.friday_hours),
-        num(r.saturday_hours),
-        num(r.sunday_hours),
-      ],
-    });
-    map.set(String(r.employee_id), list);
-  }
-  return map;
-}
-
-/** Soll-Stunden eines Tages laut Arbeitszeitmodell; ohne Modell 8 h Mo–Fr. */
-function targetForDay(schedules: Schedule[] | undefined, date: string): { hours: number; fromSchedule: boolean } {
-  const wd = isoWeekday(date);
-  const s = (schedules ?? [])
-    .filter((x) => x.valid_from <= date && (!x.valid_to || x.valid_to >= date))
-    .sort((a, b) => (a.valid_from < b.valid_from ? 1 : -1))[0];
-  if (!s) return { hours: wd <= 5 ? 8 : 0, fromSchedule: false };
-  if (s.day_hours.some((h) => h !== null && h > 0)) return { hours: s.day_hours[wd - 1] ?? 0, fromSchedule: true };
-  const days = Math.min(7, Math.max(1, s.work_days_per_week ?? 5));
-  const weekly = s.weekly_target_hours ?? 40;
-  return { hours: wd <= days ? weekly / days : 0, fromSchedule: true };
-}
-
-async function loadApprovedLeave(
-  supabase: SupabaseClient,
-  employeeIds: string[],
-  from: string,
-  to: string,
-): Promise<Map<string, Set<string>>> {
-  const { data } = await supabase
-    .from("hr_core_leave_requests")
-    .select("employee_id, start_date, end_date, status")
-    .in("employee_id", employeeIds)
-    .eq("status", "APPROVED")
-    .lte("start_date", to)
-    .gte("end_date", from);
-  const map = new Map<string, Set<string>>();
-  for (const r of (data ?? []) as { employee_id: string; start_date: string; end_date: string }[]) {
-    const set = map.get(r.employee_id) ?? new Set<string>();
-    for (let d = r.start_date < from ? from : r.start_date; d <= r.end_date && d <= to; d = addDays(d, 1)) set.add(d);
-    map.set(r.employee_id, set);
-  }
-  return map;
-}
-
 function todayIn(timeZone: string): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone }).format(new Date());
+}
+
+/**
+ * Claude hat heute nachgefragt oder eingetragen: Simplave schickt an diesem Tag keine eigene
+ * Erinnerung (hr_time_entry_reminders). Scheitert nie das eigentliche Werkzeug.
+ */
+async function noteClaudeCheckin(ctx: McpToolContext, timeZone: string): Promise<void> {
+  if (!ctx.tenantId) return;
+  try {
+    await ctx.supabase
+      .from("hr_time_entry_reminders")
+      .upsert(
+        { user_id: ctx.user.id, tenant_id: ctx.tenantId, last_claude_checkin_day: todayIn(timeZone) },
+        { onConflict: "user_id,tenant_id" },
+      );
+  } catch {
+    // ohne Mitarbeiterprofil verweigert RLS die Zeile; dann gibt es auch keine Erinnerung
+  }
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -400,6 +335,7 @@ export const createTimeEntry: McpTool = {
       p_break_started_at: t.breakStartedMs === null ? null : new Date(t.breakStartedMs).toISOString(),
     });
     if (error) throw punchError(error.message);
+    await noteClaudeCheckin(ctx, tz);
 
     const { data: created } = await ctx.supabase
       .from("hr_core_work_sessions")
@@ -547,6 +483,7 @@ export const missingTimeEntries: McpTool = {
     const selfOnly = !hr || Boolean(requested);
     const ids = employees.map((e) => e.id);
     const today = todayIn(tz);
+    await noteClaudeCheckin(ctx, tz);
     const until = to < today ? to : today;
     if (until < from) return { from, to, missing: [], note: "The range lies in the future." };
 

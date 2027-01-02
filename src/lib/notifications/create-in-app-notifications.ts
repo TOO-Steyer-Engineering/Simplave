@@ -11,6 +11,22 @@ export type CreateInAppNotificationsInput = {
   sourceId?: string | null;
 };
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
+
+/**
+ * source_id ist in der Datenbank eine UUID. Schlüssel wie "projekt:tag" (Entdoppeln je Tag)
+ * werden deshalb stabil auf eine UUID abgebildet (SHA-256, Version-5-Format); sonst scheitert
+ * das Einfügen still und die Meldung kommt nie an.
+ */
+export async function notificationSourceUuid(sourceId: string): Promise<string> {
+  if (UUID_RE.test(sourceId)) return sourceId.toLowerCase();
+  const digest = new Uint8Array(await globalThis.crypto.subtle.digest("SHA-256", new TextEncoder().encode(sourceId)));
+  digest[6] = (digest[6] & 0x0f) | 0x50;
+  digest[8] = (digest[8] & 0x3f) | 0x80;
+  const hex = [...digest.slice(0, 16)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}`;
+}
+
 /**
  * supabase-js Query-Generics nicht spiegeln: strukturelle eq-Ketten führen zu
  * "Type instantiation is excessively deep", natives Promise zu
@@ -21,15 +37,16 @@ export async function createInAppNotifications(
   input: CreateInAppNotificationsInput,
 ): Promise<number> {
   const uniqueUserIds = [...new Set(input.userIds.filter(Boolean))];
+  const sourceId = input.sourceId ? await notificationSourceUuid(input.sourceId) : null;
   const notified: string[] = [];
   for (const userId of uniqueUserIds) {
-    if (input.sourceId) {
+    if (sourceId) {
       const existing = await supabase
         .from("hr_core_notifications")
         .select("id")
         .eq("user_id", userId)
         .eq("source_type", input.sourceType)
-        .eq("source_id", input.sourceId)
+        .eq("source_id", sourceId)
         .maybeSingle();
       if (existing.data?.id) continue;
     }
@@ -41,9 +58,10 @@ export async function createInAppNotifications(
       body: input.body?.slice(0, 1000) ?? null,
       link: input.link?.slice(0, 500) ?? null,
       source_type: input.sourceType,
-      source_id: input.sourceId ?? null,
+      source_id: sourceId,
     });
-    if (!error) notified.push(userId);
+    if (error) console.warn(`[notifications] ${input.sourceType} nicht gespeichert:`, error.message);
+    else notified.push(userId);
   }
   if (notified.length) await pushNotifications(notified, input);
   return notified.length;
